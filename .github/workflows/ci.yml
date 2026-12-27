@@ -9,7 +9,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   privacy-and-integrity:
@@ -63,3 +63,36 @@ jobs:
         run: |
           set -euo pipefail
           bash -n HC_Universal_Linux.sh HC_Universal_Mac.command Actualizar_HC_Universal_Linux.sh Actualizar_HC_Universal_Mac.command
+
+      - name: Ensamblar HC_Universal_v9.0_Publico.zip reproducible y adjuntar al Release en etiquetas v*
+        if: startsWith(github.ref, 'refs/tags/v')
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          TAG="${GITHUB_REF_NAME}"
+          python3 - <<'PY'
+          import hashlib, stat, zipfile
+          from pathlib import Path
+          root = Path(".")
+          exec_files = {
+              "HC_Universal_Linux.sh", "HC_Universal_Mac.command", "Iniciar_HC_Universal_Linux.desktop",
+              "Actualizar_HC_Universal_Linux.sh", "Actualizar_HC_Universal_Mac.command",
+          }
+          order = [ln.split("  ", 1)[1] for ln in (root / "SHA256SUMS.txt").read_text(encoding="utf-8").splitlines() if ln.strip()]
+          order += ["SHA256SUMS.txt", "SHA384SUMS.txt"]
+          out_z = root / "HC_Universal_v9.0_Publico.zip"
+          with zipfile.ZipFile(out_z, "w", compression=zipfile.ZIP_DEFLATED) as zf:
+              for fn in order:
+                  zi = zipfile.ZipInfo(f"HC_Universal_v9.0_release/{fn}")
+                  zi.date_time = (2026, 12, 27, 12, 0, 0)
+                  zi.compress_type = zipfile.ZIP_DEFLATED
+                  zi.external_attr = (stat.S_IFREG | (0o755 if fn in exec_files else 0o644)) << 16
+                  zf.writestr(zi, (root / fn).read_bytes())
+          print("Built reproducible HC_Universal_v9.0_Publico.zip SHA256=", hashlib.sha256(out_z.read_bytes()).hexdigest())
+          PY
+          gh release upload "${TAG}" --clobber \
+            HC_Universal_v9.0_Publico.zip \
+            SHA256SUMS.txt \
+            SHA384SUMS.txt \
+            hc_universal_pgp_public.asc || true
