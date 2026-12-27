@@ -1,15 +1,18 @@
 # ==============================================================================
-# HC UNIVERSAL v7.9 — BLINDAJE ESTRICTO DE PRIVACIDAD CLÍNICA (HABEAS DATA / HIPAA)
+# HC UNIVERSAL v8.5 — BLINDAJE ESTRICTO DE PRIVACIDAD CLÍNICA (HABEAS DATA / HIPAA)
 # Prohibido versionar historias clínicas, PDFs, imágenes, llaves o datos locales
 # ==============================================================================
 
-# 1. Carpetas locales de ejecución, casos de pacientes y herramientas locales
+# 1. Carpetas locales de ejecución, casos de pacientes, bóveda y herramientas
 hc_universal/
 hc_datos/
 casos/
+vault/
+trasladados/
 archivo_rondas/
 historial_ia/
 referencias_farmaco/
+.backups_update/
 .venv/
 venv/
 .pylibs/
@@ -31,11 +34,10 @@ historia_final_ia.txt
 historia_*_ia.txt
 HC_*_ANON_*.txt
 ai_keys.enc
-vault_index.hcenc
-vault_header.hcenc
-vault/
-*.hcvault
 *.hcenc
+*.hcvault
+*.kblob
+.hc_device_seed.bin
 certs/
 *.key
 *.crt
@@ -43,9 +45,11 @@ certs/
 *.pem
 *.p12
 *.pfx
+*.srl
 .active_url
+firmar_release_pgp.sh
 
-# 3. Documentos clínicos e imágenes de pacientes (NUNCA subir a GitHub)
+# 3. Documentos clínicos e imágenes de pacientes sueltos (NUNCA subir a GitHub)
 *.pdf
 *.doc
 *.docx
@@ -87,7 +91,7 @@ certs/
 *.csv
 *.tsv
 
-# 4. Carpetas descomprimidas de soporte y paquetes locales de compilación
+# 4. Carpetas descomprimidas de soporte y paquetes locales .zip
 extension_puente/
 extension_puente_firefox/
 certificados_tls/
@@ -102,9 +106,3 @@ desktop.ini
 hc_startup.log
 hc_server_errors.log
 hc_errors.log
-
-*.kblob
-.hc_device_seed.bin
-.backups_update/
-trasladados/
-RELEASE_*_SUMARIOS.txt
