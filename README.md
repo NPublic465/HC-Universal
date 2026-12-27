@@ -136,7 +136,7 @@ python3 build_hc_universal_v9_0.py --package
 | `.gitignore` | `c70732cecfe51a03fcd69a9f4fc64becaf45343a3a2c0700c1db4be3eef7a65d` | `ed3ac773a6cce55efa8d35b6052bb3c0...` |
 | `LICENSE` | `119bf61c3e7370f11f5b736ab7356485c27c8e18d5739e938b74b237c3a75829` | `a8c370bdd454826951437bb8549689cd...` |
 | `hc_universal_pgp_public.asc` | `8fe573e9318209edbbc735c411efafdd0bed9e64ad4af14aa16182b6fe3493f4` | `34dd1411575c4e960fe89c69531da200...` |
-| `GITHUB_PUBLICACION_v9.0.md` | `151e20ce33f10677504e5f4dbbc74da6124e79b8e88aec0eb69a8cb940d89649` | `fd4251fc0d9bdcd349a3e4a7d494d486...` |
+| `GITHUB_PUBLICACION_v9.0.md` | `6d0ca403b8a2b88abe528cff1e9d427ec985ac4b004073ed0b977d2f4fb13889` | `1e14297e886ac162c012e2370b616db2...` |
 
 ### Clave Pública PGP Oficial (Ed25519 / Cv25519 — 0% RSA)
 - **Identidad:** `Npublic57 <h.pout003@passmail.com>`
