@@ -1,0 +1,34 @@
+{
+  "permissions": {
+    "deny": [
+      "Read(hc_datos/**)",
+      "Read(casos/**)",
+      "Read(vault/**)",
+      "Read(trasladados/**)",
+      "Read(archivo_rondas/**)",
+      "Read(hc_universal/**)",
+      "Read(certs/**)",
+      "Read(**/*.hcenc)",
+      "Read(**/*.hcvault)",
+      "Read(**/*.pdf)",
+      "Read(**/*.odt)",
+      "Read(**/*.docx)",
+      "Read(**/*.xlsx)",
+      "Read(**/*.key)",
+      "Read(**/*.pem)",
+      "Read(**/*.zip)",
+      "Read(HC_Universal_*.bat)",
+      "Read(HC_Universal_*.sh)",
+      "Read(HC_Universal_*.command)",
+      "Read(Actualizar_*)",
+      "Edit(HC_Universal_*.bat)",
+      "Edit(HC_Universal_*.sh)",
+      "Edit(HC_Universal_*.command)",
+      "Edit(Actualizar_*)",
+      "Write(HC_Universal_*.bat)",
+      "Write(HC_Universal_*.sh)",
+      "Write(HC_Universal_*.command)",
+      "Write(Actualizar_*)"
+    ]
+  }
+}

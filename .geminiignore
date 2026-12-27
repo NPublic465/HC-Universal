@@ -1,0 +1,51 @@
+# ==============================================================================
+# HC UNIVERSAL (PÚBLICO) — CORTAFUEGOS ANTI-PHI Y ANTI-CUOTA (.geminiignore)
+# ==============================================================================
+
+# 1. Privacidad Absoluta / Habeas Data / HIPAA (0 % PHI)
+hc_universal/
+hc_datos/
+casos/
+vault/
+trasladados/
+archivo_rondas/
+historial_ia/
+referencias_farmaco/
+.backups_update/
+*.hcenc
+*.hcvault
+*.kblob
+ai_keys.enc
+certs/
+*.key
+*.crt
+*.cer
+*.pem
+*.p12
+*.pfx
+*.pdf
+*.doc
+*.docx
+*.xls
+*.xlsx
+*.ods
+*.odt
+*.png
+*.jpg
+*.jpeg
+*.webp
+*.tif
+*.tiff
+*.heic
+
+# 2. Blindaje Anti-Cuota: artefactos pesados generados
+HC_Universal_Windows.bat
+HC_Universal_Linux.sh
+HC_Universal_Mac.command
+Actualizar_HC_Universal_Windows.bat
+Actualizar_HC_Universal_Linux.sh
+Actualizar_HC_Universal_Mac.command
+*.zip
+CHANGELOG.md
+*.log
+*.tmp
