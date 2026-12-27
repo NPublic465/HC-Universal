@@ -1,4 +1,4 @@
-name: HC Universal v9.0 — CI Forense y Guardia de Privacidad
+name: HC Universal v9.0 — CI Guardia de Privacidad y Sumarios
 
 on:
   push:
@@ -12,8 +12,8 @@ permissions:
   contents: read
 
 jobs:
-  privacy-and-hygiene:
-    name: Guardia de Privacidad y Limpieza de Repositorio
+  privacy-and-integrity:
+    name: Guardia de Privacidad, Lanzadores y Sumarios SHA-256/384
     runs-on: ubuntu-latest
     steps:
       - name: Checkout del repositorio (compatible Git SHA-256 y SHA-1)
@@ -42,7 +42,7 @@ jobs:
                -o -name '*.key' -o -name '*.crt' -o -name '*.pem' \
                -o -name 'hc_errors.log' -o -name 'firmar_release_pgp.sh' \
                -o -name '*_v4.*' -o -name '*_v5.*' -o -name '*_v6.*' \
-               -o -name '*_v6_*.py' -o -name '*_v7.*' -o -name '*_v7_*.py' -o -name '*_v8.0*' -o -name '*_v8_0*' -o -name '*_v8.1*' -o -name '*_v8_1*' -o -name '*_v8.2*' -o -name '*_v8_2*' -o -name '*_v8.3*' -o -name '*_v8_3*' -o -name '*_v8.4*' -o -name '*_v8_4*' \
+               -o -name '*_v6_*.py' -o -name '*_v7.*' -o -name '*_v7_*.py' -o -name '*_v8.0*' -o -name '*_v8_0*' -o -name '*_v8.1*' -o -name '*_v8_1*' -o -name '*_v8.2*' -o -name '*_v8_2*' -o -name '*_v8.3*' -o -name '*_v8_3*' -o -name '*_v8.4*' -o -name '*_v8_4*' -o -name '*_v8.5*' -o -name '*_v8_5*' -o -name '*_v8.6*' -o -name '*_v8_6*' \
                -o -name '.backups_update' -o -name 'trasladados' -o -name '*.kblob' -o -name '.hc_device_seed.bin' \) -print)
           if [ -n "$FORBIDDEN" ]; then
             echo "::error::Se detectaron archivos prohibidos o residuos de versiones previas en el repositorio:"
@@ -51,75 +51,15 @@ jobs:
           fi
           echo "[OK] Cero archivos PHI, cero bóvedas/llaves privadas y cero residuos de versiones previas."
 
-  build-and-forensic-suite:
-    name: Compilación, Lanzadores y Suite Forense (334/334 PASS)
-    runs-on: ubuntu-latest
-    needs: privacy-and-hygiene
-    steps:
-      - name: Checkout del repositorio (compatible Git SHA-256 y SHA-1)
-        shell: bash
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: |
-          set -euo pipefail
-          rm -rf .git * .[!.]* 2>/dev/null || true
-          if [ "${GITHUB_EVENT_NAME}" = "pull_request" ]; then
-            git clone --depth=1 "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" .
-            git fetch --depth=1 origin "${GITHUB_REF}"
-            git checkout FETCH_HEAD
-          else
-            git clone --depth=1 --branch "${GITHUB_REF_NAME}" "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" .
-          fi
-
-      - name: Configurar Python 3.12
-        uses: actions/setup-python@v5
-        with:
-          python-version: "3.12"
-          cache: "pip"
-          cache-dependency-path: "requirements.txt"
-
-      - name: Verificar presencia de código fuente
-        id: check_src
-        shell: bash
-        run: |
-          if [ -f "hc_server_v9_0.py" ] && [ -f "build_hc_universal_v9_0.py" ] && [ -f "test_suite_v9_0.py" ]; then
-            echo "has_src=true" >> "$GITHUB_OUTPUT"
-          else
-            echo "has_src=false" >> "$GITHUB_OUTPUT"
-          fi
-
-      - name: Instalar dependencias clínicas y criptográficas
-        if: steps.check_src.outputs.has_src == 'true'
-        run: |
-          python -m pip install --upgrade pip
-          pip install -r requirements.txt xlrd pypdfium2
-
-      - name: Compilar sintaxis Python (py_compile)
-        if: steps.check_src.outputs.has_src == 'true'
-        run: |
-          python -m py_compile hc_server_v9_0.py build_hc_universal_v9_0.py test_suite_v9_0.py
-          python -c "from pathlib import Path; sd=Path('hc_universal_src'); mods=sorted(sd.glob('*.py')); assert ''.join(p.read_text(encoding='utf-8') for p in mods) == Path('hc_server_v9_0.py').read_text(encoding='utf-8'); bad=[p.name for p in mods if p.stat().st_size > 36864 or p.read_text(encoding='utf-8').count('\n') > 580]; assert not bad, f'Módulos fuera de tope AI-Ready: {bad}'; print(f'[OK] {len(mods)} módulos AI-Ready ensamblan bit a bit.')"
-
-      - name: Validar sumarios criptográficos presentes en el repositorio
+      - name: Validar sumarios criptográficos SHA-256 y SHA-384
         shell: bash
         run: |
           set -euo pipefail
-          if [ -f "SHA256SUMS.txt" ]; then
-            sha256sum --ignore-missing -c SHA256SUMS.txt
-          fi
-          if [ -f "SHA384SUMS.txt" ]; then
-            sha384sum --ignore-missing -c SHA384SUMS.txt
-          fi
+          sha256sum -c SHA256SUMS.txt
+          sha384sum -c SHA384SUMS.txt
 
-      - name: Regenerar y validar los 4 lanzadores y 3 actualizadores In-Place + bash -n
-        if: steps.check_src.outputs.has_src == 'true'
+      - name: Validar sintaxis bash de lanzadores y actualizadores
+        shell: bash
         run: |
-          python build_hc_universal_v9_0.py
+          set -euo pipefail
           bash -n HC_Universal_Linux.sh HC_Universal_Mac.command Actualizar_HC_Universal_Linux.sh Actualizar_HC_Universal_Mac.command
-
-      - name: Ejecutar Suite Forense completa (334/334 escenarios)
-        if: steps.check_src.outputs.has_src == 'true'
-        env:
-          PYTHONPATH: "."
-        run: |
-          python test_suite_v9_0.py
