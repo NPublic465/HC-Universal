@@ -2,61 +2,61 @@
   "schema": "hc-universal-manifest/1.0",
   "version": "9.0",
   "package_kind": "publico",
-  "forensic_suite": "334/334 PASS",
+  "forensic_suite": "336/336 PASS",
   "crypto_policy": "0% RSA · TLS 1.3 ONLY · ECDSA P-384 / SHA-384 · Argon2id + AES-256-GCM · Ed25519 PGP",
-  "author_pgp_key_id": "B34A238E1948A05E",
-  "author_pgp_fingerprint": "7D7AA49BF49E6772640E6805B34A238E1948A05E",
-  "intrinsic_seal_sha384": "600c220d2e4f596bf896c34bbd32b7a0bccff29b6a92933bb2a2f7e1051c13e5e7f6db34e36b416ed4e4a4d8c972d0ee",
+  "author_pgp_key_id": "CE08EC70EE5749E2",
+  "author_pgp_fingerprint": "532C450FE3A4E7CE3D04D2CBCE08EC70EE5749E2",
+  "intrinsic_seal_sha384": "c53d54fa159e4904e366913c506171c0d01bcd096f7c5ee0aade9b2e514a59379ca190d6012db84e7be03fb447804055",
   "files": {
     "HC_Universal_Windows.bat": {
-      "size_bytes": 2551631,
-      "sha256": "8b6ab59fedc88dc0021aa5eab005eab5a8749d8c2071af52f8d2f05b06543453",
-      "sha384": "017639523908a8fedb8fd63c43e1d13c867b8227753ca2199fb284b2015f6ed6d38839b10b287f5ea9c7438b12d65ebd"
+      "size_bytes": 2552818,
+      "sha256": "286ec6fbcce4cf56930d2f0c82fe62a8597889f281e8943f00226bffed8a5320",
+      "sha384": "7290b9b4d2abf363f9fe56aec70194fc903aedd1de584db6d3f56e4a0a6b2a31c929e1ccdc7477d0be9fc8939f52da40"
     },
     "HC_Universal_Linux.sh": {
-      "size_bytes": 2515954,
-      "sha256": "f88ba106634e114a796d02501cba2ae4c347c1047413e74e9def91847a17d8f8",
-      "sha384": "dc69aaa1597bbffd49cd4c7a7c9ba4fb82cbbdb0c1889488a42da309d13f86547cd65ea441e95adada819b1a55eac66d"
+      "size_bytes": 2517050,
+      "sha256": "1efd01e26e6581b3ea9353fcc2d34cdfe9c49e7e27bfe6402a9eed73da444bb1",
+      "sha384": "0d62d1cf5d65a3530df3d5e5f13cbf8e3856591f65034f773b5a3653d079661cac0c407c316bca3576e1024ec9410184"
     },
     "HC_Universal_Mac.command": {
-      "size_bytes": 2515954,
-      "sha256": "f88ba106634e114a796d02501cba2ae4c347c1047413e74e9def91847a17d8f8",
-      "sha384": "dc69aaa1597bbffd49cd4c7a7c9ba4fb82cbbdb0c1889488a42da309d13f86547cd65ea441e95adada819b1a55eac66d"
+      "size_bytes": 2517050,
+      "sha256": "1efd01e26e6581b3ea9353fcc2d34cdfe9c49e7e27bfe6402a9eed73da444bb1",
+      "sha384": "0d62d1cf5d65a3530df3d5e5f13cbf8e3856591f65034f773b5a3653d079661cac0c407c316bca3576e1024ec9410184"
     },
     "Iniciar_HC_Universal_Linux.desktop": {
-      "size_bytes": 565,
-      "sha256": "1920649bf87ce0f40b0c3cc6b59f816e78791894eca9f31863988d2342aee4ef",
-      "sha384": "691a6a1d35500e591a22ea2a1f9cacfffa731d292c41af05aff7c894073011ce203961183095273b317af533899b93c1"
+      "size_bytes": 1122,
+      "sha256": "9ddb146970a9c5987a4d8d937f725be316e11fd9c9055c2d167b73e25736fc37",
+      "sha384": "e6eddbfe56b749bfa1c56259247d90a299c645b88142beaff971f9062619b72a24dbc4d4fb95b4998350d4f82a2cc26a"
     },
     "Actualizar_HC_Universal_Windows.bat": {
-      "size_bytes": 2544835,
-      "sha256": "693fb3383dd0267c782e3fd678fec4bf5ad16cdde7fb9d48b039f3c9ac48b21a",
-      "sha384": "fd1c373e2d233f2fd6aadd41fc077f84a8e75ff1fd4ec557dd1aff55597ded2c1f3cd9d105109900cffecd7480186f9b"
+      "size_bytes": 2546183,
+      "sha256": "2cee5980c1a9d0e629c4d51441d43d62b2f450ec137655688db28dbac7f8420e",
+      "sha384": "ff059cb2f83be70ed5d436d3bfdd67a877a370d63d4e5b5a8f7e9b486768927c6010ca8163aa4aa039b842e90b72d55a"
     },
     "Actualizar_HC_Universal_Linux.sh": {
-      "size_bytes": 2501292,
-      "sha256": "83367391494708555d48d8d9242140fae3b8b25758c6d3a334a2302487edb8e2",
-      "sha384": "cdfc8a9836749ded7e8d0461e3f79c5aabc634fc9d37ad9c69181c5e6326e2dd05e4c6b5e2bb2b79a6a249b8c1ace908"
+      "size_bytes": 2501810,
+      "sha256": "fd35f99ffb474537d226dfd74d5cd8669b376e493d75f20d1a92bcab7fe7d624",
+      "sha384": "336feb78569fc07f372f0ea463629a0e28907c2ade819fccc11adfe7132ab10c30857abe45834bd2e7ae53a26d08f857"
     },
     "Actualizar_HC_Universal_Mac.command": {
-      "size_bytes": 2501292,
-      "sha256": "83367391494708555d48d8d9242140fae3b8b25758c6d3a334a2302487edb8e2",
-      "sha384": "cdfc8a9836749ded7e8d0461e3f79c5aabc634fc9d37ad9c69181c5e6326e2dd05e4c6b5e2bb2b79a6a249b8c1ace908"
+      "size_bytes": 2501810,
+      "sha256": "fd35f99ffb474537d226dfd74d5cd8669b376e493d75f20d1a92bcab7fe7d624",
+      "sha384": "336feb78569fc07f372f0ea463629a0e28907c2ade819fccc11adfe7132ab10c30857abe45834bd2e7ae53a26d08f857"
     },
     "certificados_tls_v9.0.zip": {
-      "size_bytes": 16380,
-      "sha256": "ce44da4c1acfe023d60e50fe9b0e151ce7146a92d33aac36623ca9ae5861b71d",
-      "sha384": "363898c19569f1fec0664a8e81eb7cedde44ba333aa380bd16fd52be2ee6d3b38bae79263170904a110b31d35ddc037c"
+      "size_bytes": 16348,
+      "sha256": "1b924d52f7f377b8d5dc02b483b9764e5823296bf23eca3b994cce5763033285",
+      "sha384": "2dbf6b5056143c47afb4e0a981759db67c11924ba4c59e5675a024da5ae7449ba6f235520ce5d9c3643e8a5bfd6a8e3c"
     },
     "extension_puente_v9.0.zip": {
-      "size_bytes": 30376,
-      "sha256": "c630ddcd2ee3d4c13b50910a042cfc9ee0653d3ac7809e30688fc129564f5b20",
-      "sha384": "dd0f3bafcb46ca8d27cc2a8985ca86990d935e1c3fce209e66d995e3716d18b6898b5dda6761208d6cf94f17a94a450b"
+      "size_bytes": 30420,
+      "sha256": "c01ebab07807cef1dd5010ff7555813e1e4fc011988f6b036affd0959c811959",
+      "sha384": "c5561a85bef926038cbd80c6d6d90fe08bb67e978a6a78d890f83e137730566cf3c9a84f65671c27778c0eac173ae82a"
     },
     "extension_puente_firefox_v9.0.zip": {
-      "size_bytes": 30603,
-      "sha256": "43bfe678b2ab1eaa51d4820e2d55e3bf88c83fb967b8e3dc7b71e828087d2578",
-      "sha384": "e5c22dd4a4d45b5f02b4f5b59931008e8a6b47344e41ade0cece024d1193fe8b3815c03756b4e3c7a8c95604c2fffef0"
+      "size_bytes": 30647,
+      "sha256": "901fd7e5ed7cfe2fe7198f1667b9ae64bf1a42c5558c72f8d2f86409e6c840b1",
+      "sha384": "9eeb9324ab7c4d417346ae4199f97404e171e0b976641fe948d0eb4d1c91a281234e448e81a7468a94c3550814ea62a0"
     },
     "PROMPT_ASISTENTE_MEDICO_v9.0.md": {
       "size_bytes": 64459,
@@ -69,9 +69,9 @@
       "sha384": "4d7b327d3ed7256c0f8e1d230b805c322b88f7d7136c9c1b441c2d9928ef21e386aa23cef8923c1a36833b984c908fee"
     },
     "CHANGELOG.md": {
-      "size_bytes": 215294,
-      "sha256": "af4dd96336a6953d0bdd67d4ecd3c85a6e1fb4fb7314d0ffd64854b327bdd192",
-      "sha384": "4e9f8d1003e0da3da5cb5d31af0662df53a77ddf1a510d93b770207040abc2131f3fb6272beb461f7a9493e612dad973"
+      "size_bytes": 217757,
+      "sha256": "23831f0c2a13d55529d544eb04815c39584f154705f68d6be229a59164300732",
+      "sha384": "be0987a28564097bfae2e77d1b34b7701425cbc0faff5a30a2b799ea35f1ede84c6567fb390d53d4aceb9889b18ca965"
     },
     ".gitignore": {
       "size_bytes": 1648,
@@ -79,24 +79,34 @@
       "sha384": "ed3ac773a6cce55efa8d35b6052bb3c013b448c565e0cd8732ede560ddc16d4f66f07d682eef512aab7f6455c094cf94"
     },
     "LICENSE": {
-      "size_bytes": 2617,
-      "sha256": "119bf61c3e7370f11f5b736ab7356485c27c8e18d5739e938b74b237c3a75829",
-      "sha384": "a8c370bdd454826951437bb8549689cde4b667463f93c8b04c2f2da8b53dfae310785b1e3188c7daf7a90a1da700d588"
+      "size_bytes": 2616,
+      "sha256": "78655f8916fad68193ce5f0da8dfae6b10022b65af13d7777a9c080a7d00bb5e",
+      "sha384": "7fed78f05132ede6a880de2b8094307d2528da1c2c592928304d381e6d64eb19b44cbe37dc13eff0e1a21cc4c51a1e59"
     },
     "hc_universal_pgp_public.asc": {
-      "size_bytes": 612,
-      "sha256": "8fe573e9318209edbbc735c411efafdd0bed9e64ad4af14aa16182b6fe3493f4",
-      "sha384": "34dd1411575c4e960fe89c69531da200145a8d72d51cc19d02716059714f0133ee6e0d0f6b18f9a7af81c7837d807e9d"
+      "size_bytes": 623,
+      "sha256": "661f3850b2fdcfec419095528798d038ae2eec125c56479a066666672d21b638",
+      "sha384": "10590e286833a9b722ad9d98f3a3d008e42f70c2c3b97193f669e13325fdfd4a157ed4f292ab669cfc68533c748f4162"
+    },
+    "hc_universal_pgp_public_pq_rfc9580.asc": {
+      "size_bytes": 3865,
+      "sha256": "dd46a7d6d0084496f1d9c7dfa1093d46919d415c62e0b701354954eae97ea9d1",
+      "sha384": "085bf2e629e0b7b8a0400a79cf05db4d939b2e93d0b3819ed8b47b6a1513c21f168bdb1c0d856b096f45ba3759790014"
+    },
+    "SECURITY.md": {
+      "size_bytes": 9446,
+      "sha256": "2c33cb3ab6a2600c1e9cb82dc03747920eb6125b026e68360fd56c14aa5e9ecf",
+      "sha384": "b7fcc955da800c48fe2dd8ecb1c740c51a233050896ad75d9708a4d1c1684b3428664ffde1c491896dc8ead3e6e2960f"
     },
     "GITHUB_PUBLICACION_v9.0.md": {
-      "size_bytes": 21864,
-      "sha256": "6d0ca403b8a2b88abe528cff1e9d427ec985ac4b004073ed0b977d2f4fb13889",
-      "sha384": "1e14297e886ac162c012e2370b616db28981b6cb41982fbd157b7c6b260be90c603cb185fd9f74d6a730c6311d4f4ee3"
+      "size_bytes": 23073,
+      "sha256": "edc36b701f433d4c022cc43b31f55f10ec2709435e4e1b6394cc22366699950c",
+      "sha384": "c04bfc2b54bd1c8c01f7014a40aaae27d0d4baa2145a1b6bc59b31740a57bcac4b31d337956b98b8fd7d87bd442a9e66"
     },
     "README.md": {
-      "size_bytes": 13025,
-      "sha256": "924fc8f183a2604902f3ef77a3517cbf8b515756943193e2428b29a49dfc4c84",
-      "sha384": "619bc7644266b0ac2cfd5709269c2055d0dea73c587151155f01a22004a88b39df7cac1a8b75e8c59cce910496f4805e"
+      "size_bytes": 13318,
+      "sha256": "1d70b867d0985939c3b3f327f823de2fb1c1467beef0d1f523f094c44801a21f",
+      "sha384": "448c88f77d57a9dbf308d1963bec75d5d393e8f82c7e96df9ad9ab0d170ff05f6514b8396229aa98ff1f571977612a41"
     }
   }
 }

@@ -1,6 +1,6 @@
 # GEMINI.md — Guardrails Multi-Agente del Repositorio Público (HC-Universal v9.1+)
 
-> **VIGENCIA PERPETUA (NO MODIFICAR v9.0):** Este repositorio (`HC-Universal`) es el **espejo público de distribución** para usuarios clínicos. **`v9.0` queda congelada y NO se modifica.** Todo desarrollo futuro (`v9.1+`, `v10.0+`) ocurre exclusivamente en `HC_Universal-Completa` siguiendo su `GEMINI.md` y `ANTIGRAVITY_WORKFLOW.md`.
+> **VIGENCIA PERPETUA (NO MODIFICAR v9.0):** Este repositorio (`HC-Universal`) es el **espejo público de distribución** para usuarios clínicos. **`v9.0` queda congelada y NO se modifica.** Todo desarrollo futuro (`v9.1+`) ocurre exclusivamente en `HC_Universal-Completa` siguiendo su `GEMINI.md` y `ANTIGRAVITY_WORKFLOW.md`.
 
 ## Reglas Inmutables para Cualquier IA Agéntica (Antigravity, Claude Code, Codex, Cursor)
 1. **Pre-Flight obligatorio:** antes de actuar, clasifica el flujo (1 Rápido / 2 Clínico / 3 Arquitectura) + Semáforo de Modelo en 1 línea.

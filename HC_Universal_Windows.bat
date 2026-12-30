@@ -3,7 +3,6 @@ chcp 65001 >nul
 setlocal DisableDelayedExpansion
 set "BASE_DIR=%~dp0"
 set "HC_BAT_SRC=%~f0"
-setlocal EnableDelayedExpansion
 set "HC_DIR=%BASE_DIR%hc_universal"
 set "DATA_DIR=%HC_DIR%\hc_datos"
 set "CASOS_DIR=%DATA_DIR%\casos"
@@ -13,6 +12,8 @@ set "VENV_PY=%VENV_DIR%\Scripts\python.exe"
 set "PY_RT_DIR=%HC_DIR%\.python_runtime"
 set "NODE_RUNTIME_DIR=%HC_DIR%\.node_runtime"
 set "NODE_TOOLS_DIR=%HC_DIR%\.node_tools"
+set "HC_UV_DIR=%HC_DIR%\.tools\uv"
+setlocal EnableDelayedExpansion
 if not defined HC_HOST set "HC_HOST=127.0.0.1"
 if not defined HC_PORT set "HC_PORT=8443"
 if not defined HC_HTTPS set "HC_HTTPS=1"
@@ -31,13 +32,19 @@ if not defined HC_CORP_MODE (
   if exist "%ProgramFiles%\McAfee" set "HC_CORP_MODE=1"
 )
 
-if not exist "%CASOS_DIR%" mkdir "%CASOS_DIR%"
+if not exist "%CASOS_DIR%" mkdir "%CASOS_DIR%" >nul 2>&1
+if not exist "%HC_DIR%" (
+  echo [ERROR] No se pudo crear la carpeta de trabajo "%HC_DIR%".
+  echo         Si abriste este archivo dentro de un ZIP, extraelo primero en una carpeta local ^(ej. Escritorio o Documentos^).
+  pause
+  exit /b 1
+)
 cd /d "%HC_DIR%"
 
 echo ==================================================================
 echo   HC Universal v9.0 - TLS 1.3 - ECDSA P-384 - PGP Ed25519
 if "!HC_CORP_MODE!"=="1" (
-  echo   Entorno detectado: CORPORATIVO / HOSPITALARIO ^(Python puro · Sin Node portable^)
+  echo   Entorno detectado: CORPORATIVO / HOSPITALARIO ^(Python puro - Sin Node portable^)
 ) else (
   echo   Entorno detectado: PC PERSONAL ^(Instalacion Completa Sin Admin^)
 )
@@ -71,6 +78,11 @@ if not errorlevel 1 (
   set "SYS_PY_EXE=python"
   goto :FOUND_PY
 )
+python3 -c "import sys; sys.exit(0 if sys.version_info >= (3, 10) else 1)" >nul 2>&1
+if not errorlevel 1 (
+  set "SYS_PY_EXE=python3"
+  goto :FOUND_PY
+)
 for %%P in (
   "%LocalAppData%\Programs\Python\Python314\python.exe"
   "%LocalAppData%\Programs\Python\Python313\python.exe"
@@ -94,8 +106,7 @@ if exist "%LocalAppData%\Programs\Python\Python312\python.exe" set "SYS_PY_EXE=%
 if not defined SYS_PY_EXE if exist "%ProgramFiles%\Python312\python.exe" set "SYS_PY_EXE=%ProgramFiles%\Python312\python.exe"
 if not defined SYS_PY_EXE if "!HC_CORP_MODE!"=="0" (
   echo [PC Personal] Descargando Python 3.12 portable via uv ^(curl + tar nativos, sin admin^)...
-  set "HC_UV_DIR=%HC_DIR%\.tools\uv"
-  if not exist "!HC_UV_DIR!" mkdir "!HC_UV_DIR!"
+  if not exist "%HC_UV_DIR%" mkdir "%HC_UV_DIR%"
   set "_UV_ARCH=x86_64"
   if /I "%PROCESSOR_ARCHITECTURE%"=="ARM64" set "_UV_ARCH=aarch64"
   where curl >nul 2>&1 && where tar >nul 2>&1 && (
@@ -103,7 +114,7 @@ if not defined SYS_PY_EXE if "!HC_CORP_MODE!"=="0" (
     if exist "!HC_UV_DIR!\uv.zip" (
       tar -xf "!HC_UV_DIR!\uv.zip" -C "!HC_UV_DIR!" >nul 2>&1
       del /F /Q "!HC_UV_DIR!\uv.zip" >nul 2>&1
-      for /r "!HC_UV_DIR!" %%U in (uv.exe) do (
+      for /r "%HC_UV_DIR%" %%U in (uv.exe) do (
         "%%~fU" python install 3.12 >nul 2>&1
         "%%~fU" venv --python 3.12 --seed "%VENV_DIR%" >nul 2>&1
       )
@@ -185,7 +196,7 @@ if "!HC_SKIP_NODE!"=="1" (
   echo [5/8] HC_SKIP_NODE=1 activo: omitiendo instalacion de Node.js.
   goto :WRITE_SERVER
 )
-echo [5/8] Verificando Node.js LTS y Gemini CLI ^(PC Personal · sin administrador^)...
+echo [5/8] Verificando Node.js LTS y Gemini CLI ^(PC Personal - sin administrador^)...
 set "NPM_EXE="
 if exist "%NODE_RUNTIME_DIR%\npm.cmd" set "NPM_EXE=%NODE_RUNTIME_DIR%\npm.cmd"
 if not defined NPM_EXE where npm >nul 2>&1 && set "NPM_EXE=npm"
@@ -218,7 +229,7 @@ if not exist "%NODE_TOOLS_DIR%" mkdir "%NODE_TOOLS_DIR%"
 call "%NPM_EXE%" install --prefix "%NODE_TOOLS_DIR%" @google/gemini-cli --no-audit --no-fund >nul 2>&1
 
 :WRITE_SERVER
-echo [6/8] Escribiendo y compilando hc_server.py ^(v9.0 · Python puro^)...
+echo [6/8] Escribiendo y compilando hc_server.py ^(v9.0 - Python puro^)...
 set "HC_PY_DST=%SERVER_PY%"
 "%VENV_PY%" -c "import os, pathlib; t=pathlib.Path(os.environ['HC_BAT_SRC']).read_text(encoding='utf-8'); m='# === HC_SERVER_PY_START ==='; i=t.rindex(m); pathlib.Path(os.environ['HC_PY_DST']).write_text(t[i+len(m):].lstrip('\r\n').replace('\r\n','\n'), encoding='utf-8')"
 if errorlevel 1 (
@@ -248,12 +259,16 @@ set "PYTHONUTF8=1"
 if not defined HC_AUTO_RESTART set "HC_AUTO_RESTART=1"
 set "_HC_RESTARTS=0"
 if exist "%BASE_DIR%certificados_tls" (
-  "%VENV_PY%" -c "import os, shutil, pathlib; ca=pathlib.Path(os.environ.get('LOCALAPPDATA', str(pathlib.Path.home())))/'hc_universal_ca'; c=ca if (ca/'hc_root_ca.crt').is_file() else pathlib.Path(r'%HC_DIR%\certs'); t=pathlib.Path(r'%BASE_DIR%certificados_tls'); [shutil.copy2(c/f'hc_root_ca.{e}', t/s/f'hc_root_ca.{e}') for s in ('Windows','Linux','macOS','Navegadores') if (t/s).is_dir() for e in ('crt','cer','pem') if (c/f'hc_root_ca.{e}').is_file()]" >nul 2>&1
+  "%VENV_PY%" -c "import os, shutil, pathlib; ca=pathlib.Path(os.environ.get('LOCALAPPDATA', str(pathlib.Path.home())))/'hc_universal_ca'; c=ca if (ca/'hc_root_ca.crt').is_file() else pathlib.Path(os.environ['HC_DIR'])/'certs'; t=pathlib.Path(os.environ['BASE_DIR'])/'certificados_tls'; [shutil.copy2(c/f'hc_root_ca.{e}', t/s/f'hc_root_ca.{e}') for s in ('Windows','Linux','macOS','Navegadores') if (t/s).is_dir() for e in ('crt','cer','pem') if (c/f'hc_root_ca.{e}').is_file()]" >nul 2>&1
 )
-echo [8/8] Iniciando HC Universal v9.0 ^(TLS 1.3 · ECDSA P-384 / SHA-384 · 0%% RSA^) en https://%HC_HOST%:%HC_PORT% ...
-echo       ^(El navegador se abrira automaticamente al confirmar /health OK · Ctrl+C para detener^)
+echo [8/8] Iniciando HC Universal v9.0 ^(TLS 1.3 - ECDSA P-384 / SHA-384 - 0%% RSA^) en https://%HC_HOST%:%HC_PORT% ...
+echo       ^(El navegador se abrira automaticamente al confirmar /health OK - Ctrl+C para detener^)
 :RUN_SERVER_LOOP
-for /f %%T in ('""%VENV_PY%" -c "import time; print(int(time.time()))""') do set "_HC_T0=%%T"
+set "_HC_T0=0"
+"%VENV_PY%" -c "import time; print(int(time.time()))" > "._hc_ts.tmp" 2>nul
+if exist "._hc_ts.tmp" set /p _HC_T0=<"._hc_ts.tmp"
+del /F /Q "._hc_ts.tmp" >nul 2>&1
+if not defined _HC_T0 set "_HC_T0=0"
 "%VENV_PY%" "%SERVER_PY%"
 set "_HC_RC=!errorlevel!"
 if "!_HC_RC!"=="0" goto :RUN_SERVER_DONE
@@ -263,7 +278,11 @@ if "!HC_AUTO_RESTART!"=="0" (
   pause
   goto :RUN_SERVER_DONE
 )
-for /f %%T in ('""%VENV_PY%" -c "import time; print(int(time.time()))""') do set "_HC_T1=%%T"
+set "_HC_T1=0"
+"%VENV_PY%" -c "import time; print(int(time.time()))" > "._hc_ts.tmp" 2>nul
+if exist "._hc_ts.tmp" set /p _HC_T1=<"._hc_ts.tmp"
+del /F /Q "._hc_ts.tmp" >nul 2>&1
+if not defined _HC_T1 set "_HC_T1=0"
 set /a _HC_UPTIME=_HC_T1-_HC_T0
 if !_HC_UPTIME! GEQ 60 set "_HC_RESTARTS=0"
 set /a _HC_RESTARTS+=1
@@ -429,12 +448,14 @@ app = FastAPI(title="HC Universal v9.0")
 _HC_CSRF_TOKEN = secrets.token_urlsafe(32)
 _SERVER_START_MONOTONIC = time.monotonic()
 
-OFFICIAL_PGP_FINGERPRINT = '7D7AA49BF49E6772640E6805B34A238E1948A05E'
-OFFICIAL_PGP_KEY_ID = 'B34A238E1948A05E'
-OFFICIAL_AUTHOR_INTRINSIC_SEAL_SHA384 = "600c220d2e4f596bf896c34bbd32b7a0bccff29b6a92933bb2a2f7e1051c13e5e7f6db34e36b416ed4e4a4d8c972d0ee"
+OFFICIAL_PGP_FINGERPRINT = '532C450FE3A4E7CE3D04D2CBCE08EC70EE5749E2'
+OFFICIAL_PGP_KEY_ID = 'CE08EC70EE5749E2'
+OFFICIAL_AUTHOR_INTRINSIC_SEAL_SHA384 = "c53d54fa159e4904e366913c506171c0d01bcd096f7c5ee0aade9b2e514a59379ca190d6012db84e7be03fb447804055"
 OFFICIAL_PGP_ALGO = "Ed25519 (EdDSA) / Cv25519 (0% RSA)"
-OFFICIAL_PGP_ASC_SHA256 = '8fe573e9318209edbbc735c411efafdd0bed9e64ad4af14aa16182b6fe3493f4'
-OFFICIAL_PGP_PUBLIC_KEY_ASC = '-----BEGIN PGP PUBLIC KEY BLOCK-----\nComment: PGPony - PGPony.app\n\nxjMEaxc+JRYJKwYBBAHaRw8BAQdA2AmbUCqbqVljQW+42JpLFaMBAc/QUWhX8HqquIkD\nZSHNIk5wdWJsaWM1NyA8aC5wb3V0MDAzQHBhc3NtYWlsLmNvbT7CfAQTFggAJAUCaxc+\nJQIbAwIZAQQLCQgHBBUKCQgEFgIDAQIeAQUJA8MPwAAKCRCzSiOOGUigXqtwAQC52rr8\nlQbRzmJDVZH1fGGomIwoKzbBYjhg/4BX0Kz2oQD/db2xHmxA2/hRyNy5l7AEu1NWvuSg\nsUhLm97YOPJlgALOOARrFz4lEgorBgEEAZdVAQUBAQdAgnuA26K+tceO8UXzm8Sr7eZn\nzI5mFCPF3gb0TaM7ZF8DAQgHwmEEGBYIAAkFAmsXPiUCGwwACgkQs0ojjhlIoF7QtwD/\ncFSkmxQUxM2l64m5zkKJDx75pd7Hn9+OpTFWdeFh5XsBAOUjIIp90sSzwwCUv19LEg6C5\nghBZ/wAe0kGMe0kmWoD\n=wsGE\n-----END PGP PUBLIC KEY BLOCK-----'
+OFFICIAL_PGP_ASC_SHA256 = '661f3850b2fdcfec419095528798d038ae2eec125c56479a066666672d21b638'
+REVOKED_PGP_KEY_IDS = ('B34A238E1948A05E',)
+REVOKED_PGP_FINGERPRINTS = ('7D7AA49BF49E6772640E6805B34A238E1948A05E',)
+OFFICIAL_PGP_PUBLIC_KEY_ASC = '-----BEGIN PGP PUBLIC KEY BLOCK-----\nComment: PGPony - PGPony.app\n\nxjMEazO6sRYJKwYBBAHaRw8BAQdAKDOUFAuMOx3rk2gnWYjWH3kOxRSGA7Tm6v7nd5sP/17NI04u\nUHVibGljIDxuLnB1YmxpYzQ2NUBwYXNzbWFpbC5jb20+wnwEExYIACQFAmszurECGwMCGQEECwkI\nBwQVCgkIBBYCAwECHgEFCQPDD8AACgkQzgjscO5XSeL52gEA6tnHvl63m4gJR7XO3/ELvfHjy8UD\nmfcSYREGUGcvRscBAKOQ4XD+V17/B2aMEm5OSaZvfp9rY9yOtuDYb1HWpYsOzjgEazO6sRIKKwYB\nBAGXVQEFAQEHQFVkmvwZ9McwS+pNK9SBWnQJz/D1r38wE9xhr/ORgn1kAwEIB8JnBBgWCAAPBQJr\nM7qxAhsMBQkDww/AAAoJEM4I7HDuV0niHl8A+wWm8Xte5sTzv7YV/mNBxYWyXcEyafqPE7zH/YoP\n/TcGAQDNRwJvFxTnHiWL42HA2f6rNmlEGzvB0rzBjbvV4HPZDw==\n=BHBv\n-----END PGP PUBLIC KEY BLOCK-----'
 
 
 def _parsear_clave_pgp_ed25519(asc_text: str) -> dict:
@@ -463,21 +484,31 @@ def _parsear_clave_pgp_ed25519(asc_text: str) -> dict:
         body = raw[off : off + plen]
     ver = body[0]
     algo_id = body[5]
-    fp = hashlib.sha1(b"\x99" + len(body).to_bytes(2, "big") + body).hexdigest().upper()
+    if ver == 6:
+        fp = hashlib.sha256(b"\x9b" + len(body).to_bytes(4, "big") + body).hexdigest().upper()
+        key_id = fp[:16]
+        is_ed = algo_id == 27
+    else:
+        fp = hashlib.sha1(b"\x99" + len(body).to_bytes(2, "big") + body).hexdigest().upper()
+        key_id = fp[-16:]
+        is_ed = algo_id == 22
+    is_revoked = (fp in REVOKED_PGP_FINGERPRINTS) or (key_id in REVOKED_PGP_KEY_IDS)
     return {
         "tag": tag,
         "version": ver,
         "algo_id": algo_id,
-        "is_ed25519": algo_id == 22,
+        "is_ed25519": is_ed,
         "is_rsa_free": algo_id not in (1, 2, 3),
+        "is_revoked": is_revoked,
         "fingerprint": fp,
-        "key_id": fp[-16:],
+        "key_id": key_id,
         "sha256_asc": sha256_asc,
         "sha384_asc": sha384_asc,
         "matches_official": (
-            algo_id == 22
+            not is_revoked
+            and is_ed
             and fp == OFFICIAL_PGP_FINGERPRINT
-            and fp[-16:] == OFFICIAL_PGP_KEY_ID
+            and key_id == OFFICIAL_PGP_KEY_ID
             and sha256_asc == OFFICIAL_PGP_ASC_SHA256
         ),
     }
@@ -10730,30 +10761,25 @@ AI_CLI_SESSIONS_CATALOG = {
 # ==============================================================================
 EXTENSION_PUENTE_FILES = {
     'INTEGRITY_SHA384.json': (
-        (
-        (
         "{\n"
         "  \"name\": \"extension_puente\",\n"
         "  \"version\": \"9.0\",\n"
         "  \"hash_algorithm\": \"SHA-384\",\n"
-        "  \"author_pgp_key_id\": \"B34A238E1948A05E\",\n"
-        "  \"author_pgp_fingerprint\": \"7D7AA49BF49E6772640E6805B34A238E1948A05E\",\n"
+        "  \"author_pgp_key_id\": \"CE08EC70EE5749E2\",\n"
+        "  \"author_pgp_fingerprint\": \"532C450FE3A4E7CE3D04D2CBCE08EC70EE5749E2\",\n"
         "  \"files_sha384\": {\n"
-        "    \"README_EXTENSION.txt\": \"2514f6669bc1b85ab2fa7fd964711ccb7b83b33eee2fca8a6ab6fdb638a088ec0545ca5ce0e8f3d97f1419bb50e71abe\",\n"
-        "    \"ai_tab_bridge.js\": \"d654d3edfeef1afec07e3e807feda1e14fd2a34297c3dc980da388f54bce1660bc394d5065df26f4efbbf321b784632d\",\n"
-        "    \"background.js\": \"72dbea4aba11408cb2fcf3e0056cd577f6b2dd5eb9fbdf2cd4f66b8d9622557b76b954e75ce3bbabeb5cb9916f4f4497\",\n"
-        "    \"hc_page_bridge.js\": \"89701905296c035a4dda871c69a320ec48b88b2fd5a971d743656ef977e3245f13ab9aca5690782bdcf65d5e6b495a96\",\n"
-        "    \"hc_universal_pgp_public.asc\": \"34dd1411575c4e960fe89c69531da200145a8d72d51cc19d02716059714f0133ee6e0d0f6b18f9a7af81c7837d807e9d\",\n"
-        "    \"manifest.json\": \"fd29bd297981ce413021f78c29a13470559e2617cdee632e559ed5a475fca9fa9dfc1a84057a8018fe8ccbefeb58412a\",\n"
-        "    \"popup.html\": \"e29a86f68afda44690961a89ee4ad5433301e39827d4d5822bcab6ca7c18de1f714c0ddb9c66aaa57bf98cd22a96c461\",\n"
+        "    \"README_EXTENSION.txt\": \"c63f01a8cf49a5e7514d002635cc2dfbc90becb2f65883bbbcddc26ef826efe1a8273bd02aa748f8fcc9f544ffb4f04c\",\n"
+        "    \"ai_tab_bridge.js\": \"9c5683378f3545f4e24fde9bda2124351ae3c9badff11ccc46d33441a257c30f897b110ad23e07120876153ec14b276d\",\n"
+        "    \"background.js\": \"4a8154d6a92b992053e274b0b7c74da8bf7345484a7a7c884a866b763ab7c801929a74aa7a49cc23896d3c8a99ecbde6\",\n"
+        "    \"hc_page_bridge.js\": \"6625a8fb299584fc357471efb6b5d80d2251a1a39c695ad4b7f36d4e775ab1aa20b931f197cc8d1c09d9ec762e1281ba\",\n"
+        "    \"hc_universal_pgp_public.asc\": \"10590e286833a9b722ad9d98f3a3d008e42f70c2c3b97193f669e13325fdfd4a157ed4f292ab669cfc68533c748f4162\",\n"
+        "    \"manifest.json\": \"b82dec80692d26589425e7e1d49945f6e8a3e229f234cf19e94157139782c752ca58f005cf572cf5d686afb0ddc6dfb9\",\n"
+        "    \"popup.html\": \"23e0360eadab3c76a3bd8acb240c4fe319760466ecb93883446bbcc038154d473d047ca79a536b2d0bdc8ab606e98565\",\n"
         "    \"popup.js\": \"1977a89bbc8edd781b10ce5e8a5829dac6ba4e19a339a3f8ad1aaf4409df293831d25c4caee7927ae4bba01e154ae43c\"\n"
         "  }\n"
         "}\n"
-    )
-    )
     ),
     'README.md': (
-        (
         "# Puente HC Universal v9.0 — Guia Paso a Paso Para Dummies (Brave, Google Chrome, Microsoft Edge, Opera o Vivaldi)\n"
         "\n"
         "> **Paquete:** `extension_puente_v9.0.zip` (carpeta `extension_puente/`) | **Version:** `v9.0` | **Politica:** Cero fugas, solo RAM (`chrome.storage.session`), aislamiento estricto 2 pestanas (`App <-> IA`), 0% RSA.\n"
@@ -10813,39 +10839,37 @@ EXTENSION_PUENTE_FILES = {
         "\n"
         "| Archivo | SHA-256 | SHA-384 (prefijo) |\n"
         "| --- | --- | --- |\n"
-        "| `README_EXTENSION.txt` | `6a68d9c962c05778cc00f48114617a6b41e580c3ef332a8a8bb230287aa997eb` | `f5588e73f5cec0cd608395dc67504ddb...` |\n"
-        "| `ai_tab_bridge.js` | `ba288109e68a803a1afdf0c57513e40cc804f75230476fdf676afe00c99a895e` | `8740e0adf81fc525fc05255269f0fb7e...` |\n"
-        "| `background.js` | `a4a0430985eb88a67f59b490b2239bb5f985c5c9b9e4147df207958d56dc47da` | `8642cafd11752686ad5e4fa10a460c8a...` |\n"
-        "| `hc_page_bridge.js` | `d40dcc88b3fe8f00fd3c0d5e1e86fc90f85cf2e11bf988be53d176a00da87954` | `4c14cd7da880d7c431d686c65e302427...` |\n"
-        "| `hc_universal_pgp_public.asc` | `8fe573e9318209edbbc735c411efafdd0bed9e64ad4af14aa16182b6fe3493f4` | `34dd1411575c4e960fe89c69531da200...` |\n"
-        "| `manifest.json` | `ffe0b7e55e10f5c2bef351d4ba4f264b0e1ac36136f55fa2a639d763c2851947` | `3413c230e0f8284c6050ba7095b8b5da...` |\n"
-        "| `popup.js` | `8040ba7ac2b782d969c9d506a539bf9a60c0cdb94c360ed3e1dae95b179091cc` |\n"
-        "| `popup.html` | `7dfc4b72b6d28bc8cfc1ef2ee1219f9cadd6da68782e6607dbd7b0994bc3100a` | `ceeee4a8ad0256512894822286f215ee...` |\n"
+        "| `README_EXTENSION.txt` | `920f2d2df60303f059f3a636701a09634a7bb6239527c17b64bd23c110fde31c` | `c63f01a8cf49a5e7514d002635cc2dfb...` |\n"
+        "| `ai_tab_bridge.js` | `1210f179e1230bf7b424653d719da285994e5c235cd41b47702dbc84537c70aa` | `9c5683378f3545f4e24fde9bda212435...` |\n"
+        "| `background.js` | `9308b78f2750e8196fcb7adfaa12e0dd630f2d33b5222f765740ce24c7c0a363` | `4a8154d6a92b992053e274b0b7c74da8...` |\n"
+        "| `hc_page_bridge.js` | `0a8e4a12b8709436365ca486ba0ace15faae03fc901041170887e353d64b0fc9` | `6625a8fb299584fc357471efb6b5d80d...` |\n"
+        "| `hc_universal_pgp_public.asc` | `661f3850b2fdcfec419095528798d038ae2eec125c56479a066666672d21b638` | `10590e286833a9b722ad9d98f3a3d008...` |\n"
+        "| `manifest.json` | `d5aa5f3822050f7e2ac623ec2bf3f5b9a079265e4baa29d415efa7862b56eecf` | `b82dec80692d26589425e7e1d49945f6...` |\n"
+        "| `popup.js` | `8040ba7ac2b782d969c9d506a539bf9a60c0cdb94c360ed3e1dae95b179091cc` | `1977a89bbc8edd781b10ce5e8a5829da...` |\n"
+        "| `popup.html` | `5226e8695e1ae793981e2c486b7cee215f9f5721eb9087c77d17ba60f751c895` | `23e0360eadab3c76a3bd8acb240c4fe3...` |\n"
         "\n"
         "> Los hashes exactos de `README.md`, `INTEGRITY_SHA384.json` y del paquete completo `extension_puente_v9.0.zip` estan verificados en `SHA256SUMS.txt` y en el Release oficial de GitHub `v9.0`.\n"
         "\n"
         "## Clave Publica PGP Oficial (Ed25519 / Cv25519 — 0% RSA)\n"
         "\n"
-        "- **Key ID:** `B34A238E1948A05E`\n"
-        "- **Fingerprint:** `7D7AA49BF49E6772640E6805B34A238E1948A05E`\n"
-        "- **SHA-256 de `hc_universal_pgp_public.asc`:** `8fe573e9318209edbbc735c411efafdd0bed9e64ad4af14aa16182b6fe3493f4`\n"
+        "- **Key ID:** `CE08EC70EE5749E2`\n"
+        "- **Fingerprint:** `532C450FE3A4E7CE3D04D2CBCE08EC70EE5749E2`\n"
+        "- **SHA-256 de `hc_universal_pgp_public.asc`:** `661f3850b2fdcfec419095528798d038ae2eec125c56479a066666672d21b638`\n"
         "\n"
         "```pgp\n"
         "-----BEGIN PGP PUBLIC KEY BLOCK-----\n"
         "Comment: PGPony - PGPony.app\n"
         "\n"
-        "xjMEaxc+JRYJKwYBBAHaRw8BAQdA2AmbUCqbqVljQW+42JpLFaMBAc/QUWhX8HqquIkD\n"
-        "ZSHNIk5wdWJsaWM1NyA8aC5wb3V0MDAzQHBhc3NtYWlsLmNvbT7CfAQTFggAJAUCaxc+\n"
-        "JQIbAwIZAQQLCQgHBBUKCQgEFgIDAQIeAQUJA8MPwAAKCRCzSiOOGUigXqtwAQC52rr8\n"
-        "lQbRzmJDVZH1fGGomIwoKzbBYjhg/4BX0Kz2oQD/db2xHmxA2/hRyNy5l7AEu1NWvuSg\n"
-        "sUhLm97YOPJlgALOOARrFz4lEgorBgEEAZdVAQUBAQdAgnuA26K+tceO8UXzm8Sr7eZn\n"
-        "zI5mFCPF3gb0TaM7ZF8DAQgHwmEEGBYIAAkFAmsXPiUCGwwACgkQs0ojjhlIoF7QtwD/\n"
-        "cFSkmxQUxM2l64m5zkKJDx75pd7Hn9+OpTFWdeFh5XsBAOUjIIp90sSzwwCUv19LEg6C5\n"
-        "ghBZ/wAe0kGMe0kmWoD\n"
-        "=wsGE\n"
+        "xjMEazO6sRYJKwYBBAHaRw8BAQdAKDOUFAuMOx3rk2gnWYjWH3kOxRSGA7Tm6v7nd5sP/17NI04u\n"
+        "UHVibGljIDxuLnB1YmxpYzQ2NUBwYXNzbWFpbC5jb20+wnwEExYIACQFAmszurECGwMCGQEECwkI\n"
+        "BwQVCgkIBBYCAwECHgEFCQPDD8AACgkQzgjscO5XSeL52gEA6tnHvl63m4gJR7XO3/ELvfHjy8UD\n"
+        "mfcSYREGUGcvRscBAKOQ4XD+V17/B2aMEm5OSaZvfp9rY9yOtuDYb1HWpYsOzjgEazO6sRIKKwYB\n"
+        "BAGXVQEFAQEHQFVkmvwZ9McwS+pNK9SBWnQJz/D1r38wE9xhr/ORgn1kAwEIB8JnBBgWCAAPBQJr\n"
+        "M7qxAhsMBQkDww/AAAoJEM4I7HDuV0niHl8A+wWm8Xte5sTzv7YV/mNBxYWyXcEyafqPE7zH/YoP\n"
+        "/TcGAQDNRwJvFxTnHiWL42HA2f6rNmlEGzvB0rzBjbvV4HPZDw==\n"
+        "=BHBv\n"
         "-----END PGP PUBLIC KEY BLOCK-----\n"
         "```\n"
-    )
     ),
     'README_EXTENSION.txt': (
         'PUENTE HC UNIVERSAL v9.0 — Extensión Multi-IA Sin Desconexiones (Aislamiento Estricto App <-> IA)\n'
@@ -10870,32 +10894,28 @@ EXTENSION_PUENTE_FILES = {
         '3. VERIFICACIÓN CRIPTOGRÁFICA Y AUTORÍA OFICIAL (0% RSA — Ed25519 + SHA-384):\n'
         '   - Clave Pública PGP Oficial: hc_universal_pgp_public.asc (incluida en esta carpeta)\n'
         '   - Algoritmo: Ed25519 (EdDSA) / Cv25519 (0% RSA)\n'
-        '   - Key ID: B34A238E1948A05E\n'
-        '   - Fingerprint: 7D7AA49BF49E6772640E6805B34A238E1948A05E\n'
+        '   - Key ID: CE08EC70EE5749E2\n'
+        '   - Fingerprint: 532C450FE3A4E7CE3D04D2CBCE08EC70EE5749E2\n'
         '   - Manifiesto SHA-384 de integridad de archivos: INTEGRITY_SHA384.json\n'
         '   - Cero fugas: almacenamiento exclusivamente en RAM (storage.session), limpieza inmediata de memoria DOM al terminar y bloqueo total de mensajería externa.\n'
     ),
     'SHA256SUMS.txt': (
-        (
-        (
-        "78863beb306ac8c64ab92e0c8765370c6645682be70bbd8a6256007ef9663e2f  INTEGRITY_SHA384.json\n"
-        "ed85896dc26a10f91bb17bc2442e9ee775bfc68e04fb605ad6fff9aa3d09978a  README.md\n"
-        "6a68d9c962c05778cc00f48114617a6b41e580c3ef332a8a8bb230287aa997eb  README_EXTENSION.txt\n"
-        "ba288109e68a803a1afdf0c57513e40cc804f75230476fdf676afe00c99a895e  ai_tab_bridge.js\n"
-        "a4a0430985eb88a67f59b490b2239bb5f985c5c9b9e4147df207958d56dc47da  background.js\n"
-        "d40dcc88b3fe8f00fd3c0d5e1e86fc90f85cf2e11bf988be53d176a00da87954  hc_page_bridge.js\n"
-        "8fe573e9318209edbbc735c411efafdd0bed9e64ad4af14aa16182b6fe3493f4  hc_universal_pgp_public.asc\n"
-        "ffe0b7e55e10f5c2bef351d4ba4f264b0e1ac36136f55fa2a639d763c2851947  manifest.json\n"
-        "7dfc4b72b6d28bc8cfc1ef2ee1219f9cadd6da68782e6607dbd7b0994bc3100a  popup.html\n"
+        "ed71d69e06b64118a6f250fcbc9ac7e58177fcabcf5592ff0cb23b20ff333d18  INTEGRITY_SHA384.json\n"
+        "02883a51654a725c69fe813777910abd5ae918c71d05c549a1655bf91aca7efe  README.md\n"
+        "920f2d2df60303f059f3a636701a09634a7bb6239527c17b64bd23c110fde31c  README_EXTENSION.txt\n"
+        "1210f179e1230bf7b424653d719da285994e5c235cd41b47702dbc84537c70aa  ai_tab_bridge.js\n"
+        "9308b78f2750e8196fcb7adfaa12e0dd630f2d33b5222f765740ce24c7c0a363  background.js\n"
+        "0a8e4a12b8709436365ca486ba0ace15faae03fc901041170887e353d64b0fc9  hc_page_bridge.js\n"
+        "661f3850b2fdcfec419095528798d038ae2eec125c56479a066666672d21b638  hc_universal_pgp_public.asc\n"
+        "d5aa5f3822050f7e2ac623ec2bf3f5b9a079265e4baa29d415efa7862b56eecf  manifest.json\n"
+        "5226e8695e1ae793981e2c486b7cee215f9f5721eb9087c77d17ba60f751c895  popup.html\n"
         "8040ba7ac2b782d969c9d506a539bf9a60c0cdb94c360ed3e1dae95b179091cc  popup.js\n"
-    )
-    )
     ),
     'ai_tab_bridge.js': (
         '(function () {\n'
         '  const CUR_ID = (typeof chrome !== "undefined" && chrome.runtime && chrome.runtime.id) || "hc_tab_9.0";\n'
-        '  const OFFICIAL_PGP_FINGERPRINT = "7D7AA49BF49E6772640E6805B34A238E1948A05E";\n'
-        '  const OFFICIAL_PGP_KEY_ID = "B34A238E1948A05E";\n'
+        '  const OFFICIAL_PGP_FINGERPRINT = "532C450FE3A4E7CE3D04D2CBCE08EC70EE5749E2";\n'
+        '  const OFFICIAL_PGP_KEY_ID = "CE08EC70EE5749E2";\n'
         '  if (window.__HC_AI_TAB_BRIDGE_ID__ === CUR_ID) return;\n'
         '  window.__HC_AI_TAB_BRIDGE_ID__ = CUR_ID;\n'
         '\n'
@@ -11766,8 +11786,8 @@ EXTENSION_PUENTE_FILES = {
     ),
     'background.js': (
         'const EXT_VERSION = "9.0";\n'
-        'const OFFICIAL_PGP_FINGERPRINT = "7D7AA49BF49E6772640E6805B34A238E1948A05E";\n'
-        'const OFFICIAL_PGP_KEY_ID = "B34A238E1948A05E";\n'
+        'const OFFICIAL_PGP_FINGERPRINT = "532C450FE3A4E7CE3D04D2CBCE08EC70EE5749E2";\n'
+        'const OFFICIAL_PGP_KEY_ID = "CE08EC70EE5749E2";\n'
         'const CHUNK_TTL_MS = 300000;\n'
         '\n'
         'const PROVIDER_HOSTS = {\n'
@@ -12735,8 +12755,8 @@ EXTENSION_PUENTE_FILES = {
         '  window.__HC_PAGE_BRIDGE_ID__ = CUR_ID;\n'
         '\n'
         '  const EXT_VERSION = "9.0";\n'
-        '  const OFFICIAL_PGP_FINGERPRINT = "7D7AA49BF49E6772640E6805B34A238E1948A05E";\n'
-        '  const OFFICIAL_PGP_KEY_ID = "B34A238E1948A05E";\n'
+        '  const OFFICIAL_PGP_FINGERPRINT = "532C450FE3A4E7CE3D04D2CBCE08EC70EE5749E2";\n'
+        '  const OFFICIAL_PGP_KEY_ID = "CE08EC70EE5749E2";\n'
         '  const EXT_PROTOCOL = "stateless_poll_v73";\n'
         '  const CHUNK_SIZE = 160000;\n'
         '  const SUPPORTED = [\n'
@@ -13087,15 +13107,14 @@ EXTENSION_PUENTE_FILES = {
         '-----BEGIN PGP PUBLIC KEY BLOCK-----\n'
         'Comment: PGPony - PGPony.app\n'
         '\n'
-        'xjMEaxc+JRYJKwYBBAHaRw8BAQdA2AmbUCqbqVljQW+42JpLFaMBAc/QUWhX8HqquIkD\n'
-        'ZSHNIk5wdWJsaWM1NyA8aC5wb3V0MDAzQHBhc3NtYWlsLmNvbT7CfAQTFggAJAUCaxc+\n'
-        'JQIbAwIZAQQLCQgHBBUKCQgEFgIDAQIeAQUJA8MPwAAKCRCzSiOOGUigXqtwAQC52rr8\n'
-        'lQbRzmJDVZH1fGGomIwoKzbBYjhg/4BX0Kz2oQD/db2xHmxA2/hRyNy5l7AEu1NWvuSg\n'
-        'sUhLm97YOPJlgALOOARrFz4lEgorBgEEAZdVAQUBAQdAgnuA26K+tceO8UXzm8Sr7eZn\n'
-        'zI5mFCPF3gb0TaM7ZF8DAQgHwmEEGBYIAAkFAmsXPiUCGwwACgkQs0ojjhlIoF7QtwD/\n'
-        'cFSkmxQUxM2l64m5zkKJDx75pd7Hn9+OpTFWdeFh5XsBAOUjIIp90sSzwwCUv19LEg6C5\n'
-        'ghBZ/wAe0kGMe0kmWoD\n'
-        '=wsGE\n'
+        'xjMEazO6sRYJKwYBBAHaRw8BAQdAKDOUFAuMOx3rk2gnWYjWH3kOxRSGA7Tm6v7nd5sP/17NI04u\n'
+        'UHVibGljIDxuLnB1YmxpYzQ2NUBwYXNzbWFpbC5jb20+wnwEExYIACQFAmszurECGwMCGQEECwkI\n'
+        'BwQVCgkIBBYCAwECHgEFCQPDD8AACgkQzgjscO5XSeL52gEA6tnHvl63m4gJR7XO3/ELvfHjy8UD\n'
+        'mfcSYREGUGcvRscBAKOQ4XD+V17/B2aMEm5OSaZvfp9rY9yOtuDYb1HWpYsOzjgEazO6sRIKKwYB\n'
+        'BAGXVQEFAQEHQFVkmvwZ9McwS+pNK9SBWnQJz/D1r38wE9xhr/ORgn1kAwEIB8JnBBgWCAAPBQJr\n'
+        'M7qxAhsMBQkDww/AAAoJEM4I7HDuV0niHl8A+wWm8Xte5sTzv7YV/mNBxYWyXcEyafqPE7zH/YoP\n'
+        '/TcGAQDNRwJvFxTnHiWL42HA2f6rNmlEGzvB0rzBjbvV4HPZDw==\n'
+        '=BHBv\n'
         '-----END PGP PUBLIC KEY BLOCK-----\n'
     ),
     'manifest.json': (
@@ -13152,7 +13171,7 @@ EXTENSION_PUENTE_FILES = {
         '    "default_title": "Puente HC Universal v9.0",\n'
         '    "default_popup": "popup.html"\n'
         '  },\n'
-        '  "author": "HC Universal Official (PGP Ed25519 B34A238E1948A05E)",\n'
+        '  "author": "HC Universal Official (PGP Ed25519 CE08EC70EE5749E2)",\n'
         '  "content_security_policy": {\n'
         '    "extension_pages": "script-src \'self\'; object-src \'none\';"\n'
         '  }\n'
@@ -13181,7 +13200,7 @@ EXTENSION_PUENTE_FILES = {
         '  <button id="btnReconnect" class="btn" type="button">2. Reconectar pestañas HC Universal</button>\n'
         '    <button id="btnSendHisActiveTab" class="btn primary" title="Envía el texto seleccionado o el contenido visible de la pestaña HIS Web actual directamente a la cama activa en HC Universal (sin crear archivos)">Enviar selección / página HIS a cama activa</button>\n'
         '  <div id="st">Listo.</div>\n'
-        '  <div style="font-size:10px;color:#64748b;margin-top:8px;">Autoría PGP Ed25519: B34A238E1948A05E · 0% RSA</div>\n'
+        '  <div style="font-size:10px;color:#64748b;margin-top:8px;">Autoría PGP Ed25519: CE08EC70EE5749E2 · 0% RSA</div>\n'
         '  <script src="popup.js"></script>\n'
         '</body>\n'
         '</html>\n'
@@ -13246,30 +13265,25 @@ EXTENSION_PUENTE_FILES = {
 
 EXTENSION_PUENTE_FIREFOX_FILES = {
     'INTEGRITY_SHA384.json': (
-        (
-        (
         "{\n"
         "  \"name\": \"extension_puente_firefox\",\n"
         "  \"version\": \"9.0\",\n"
         "  \"hash_algorithm\": \"SHA-384\",\n"
-        "  \"author_pgp_key_id\": \"B34A238E1948A05E\",\n"
-        "  \"author_pgp_fingerprint\": \"7D7AA49BF49E6772640E6805B34A238E1948A05E\",\n"
+        "  \"author_pgp_key_id\": \"CE08EC70EE5749E2\",\n"
+        "  \"author_pgp_fingerprint\": \"532C450FE3A4E7CE3D04D2CBCE08EC70EE5749E2\",\n"
         "  \"files_sha384\": {\n"
-        "    \"README_EXTENSION.txt\": \"2514f6669bc1b85ab2fa7fd964711ccb7b83b33eee2fca8a6ab6fdb638a088ec0545ca5ce0e8f3d97f1419bb50e71abe\",\n"
-        "    \"ai_tab_bridge.js\": \"d654d3edfeef1afec07e3e807feda1e14fd2a34297c3dc980da388f54bce1660bc394d5065df26f4efbbf321b784632d\",\n"
-        "    \"background.js\": \"72dbea4aba11408cb2fcf3e0056cd577f6b2dd5eb9fbdf2cd4f66b8d9622557b76b954e75ce3bbabeb5cb9916f4f4497\",\n"
-        "    \"hc_page_bridge.js\": \"89701905296c035a4dda871c69a320ec48b88b2fd5a971d743656ef977e3245f13ab9aca5690782bdcf65d5e6b495a96\",\n"
-        "    \"hc_universal_pgp_public.asc\": \"34dd1411575c4e960fe89c69531da200145a8d72d51cc19d02716059714f0133ee6e0d0f6b18f9a7af81c7837d807e9d\",\n"
-        "    \"manifest.json\": \"f86f48a60026ed7886625c1f2f3aa46c650305a8f7fada4b9dbd065d03c11b4c5f09c9426c4c7dde4683b5da238a4a12\",\n"
-        "    \"popup.html\": \"e29a86f68afda44690961a89ee4ad5433301e39827d4d5822bcab6ca7c18de1f714c0ddb9c66aaa57bf98cd22a96c461\",\n"
+        "    \"README_EXTENSION.txt\": \"c63f01a8cf49a5e7514d002635cc2dfbc90becb2f65883bbbcddc26ef826efe1a8273bd02aa748f8fcc9f544ffb4f04c\",\n"
+        "    \"ai_tab_bridge.js\": \"9c5683378f3545f4e24fde9bda2124351ae3c9badff11ccc46d33441a257c30f897b110ad23e07120876153ec14b276d\",\n"
+        "    \"background.js\": \"4a8154d6a92b992053e274b0b7c74da8bf7345484a7a7c884a866b763ab7c801929a74aa7a49cc23896d3c8a99ecbde6\",\n"
+        "    \"hc_page_bridge.js\": \"6625a8fb299584fc357471efb6b5d80d2251a1a39c695ad4b7f36d4e775ab1aa20b931f197cc8d1c09d9ec762e1281ba\",\n"
+        "    \"hc_universal_pgp_public.asc\": \"10590e286833a9b722ad9d98f3a3d008e42f70c2c3b97193f669e13325fdfd4a157ed4f292ab669cfc68533c748f4162\",\n"
+        "    \"manifest.json\": \"3ab11de89569209a166d47c3056f04432cbfeb87a38bfcb3c4ff2a07b690585e1caff8a30d59b1c492fd523afce4f0d7\",\n"
+        "    \"popup.html\": \"23e0360eadab3c76a3bd8acb240c4fe319760466ecb93883446bbcc038154d473d047ca79a536b2d0bdc8ab606e98565\",\n"
         "    \"popup.js\": \"1977a89bbc8edd781b10ce5e8a5829dac6ba4e19a339a3f8ad1aaf4409df293831d25c4caee7927ae4bba01e154ae43c\"\n"
         "  }\n"
         "}\n"
-    )
-    )
     ),
     'README.md': (
-        (
         "# Puente HC Universal v9.0 — Guia Paso a Paso Para Dummies (Firefox, Zen Browser, Floorp o LibreWolf (con soporte nativo de Contenedores))\n"
         "\n"
         "> **Paquete:** `extension_puente_firefox_v9.0.zip` (carpeta `extension_puente_firefox/`) | **Version:** `v9.0` | **Politica:** Cero fugas, solo RAM (`chrome.storage.session`), aislamiento estricto 2 pestanas (`App <-> IA`), 0% RSA.\n"
@@ -13327,39 +13341,37 @@ EXTENSION_PUENTE_FIREFOX_FILES = {
         "\n"
         "| Archivo | SHA-256 | SHA-384 (prefijo) |\n"
         "| --- | --- | --- |\n"
-        "| `README_EXTENSION.txt` | `6a68d9c962c05778cc00f48114617a6b41e580c3ef332a8a8bb230287aa997eb` | `f5588e73f5cec0cd608395dc67504ddb...` |\n"
-        "| `ai_tab_bridge.js` | `ba288109e68a803a1afdf0c57513e40cc804f75230476fdf676afe00c99a895e` | `8740e0adf81fc525fc05255269f0fb7e...` |\n"
-        "| `background.js` | `a4a0430985eb88a67f59b490b2239bb5f985c5c9b9e4147df207958d56dc47da` | `8642cafd11752686ad5e4fa10a460c8a...` |\n"
-        "| `hc_page_bridge.js` | `d40dcc88b3fe8f00fd3c0d5e1e86fc90f85cf2e11bf988be53d176a00da87954` | `4c14cd7da880d7c431d686c65e302427...` |\n"
-        "| `hc_universal_pgp_public.asc` | `8fe573e9318209edbbc735c411efafdd0bed9e64ad4af14aa16182b6fe3493f4` | `34dd1411575c4e960fe89c69531da200...` |\n"
-        "| `manifest.json` | `3534f0273773632a51c556116c6eee769559a21236da813dcda0b08639bfba32` | `13e03c34081db0e8abbbc058ae07058c...` |\n"
-        "| `popup.js` | `8040ba7ac2b782d969c9d506a539bf9a60c0cdb94c360ed3e1dae95b179091cc` |\n"
-        "| `popup.html` | `7dfc4b72b6d28bc8cfc1ef2ee1219f9cadd6da68782e6607dbd7b0994bc3100a` | `ceeee4a8ad0256512894822286f215ee...` |\n"
+        "| `README_EXTENSION.txt` | `920f2d2df60303f059f3a636701a09634a7bb6239527c17b64bd23c110fde31c` | `c63f01a8cf49a5e7514d002635cc2dfb...` |\n"
+        "| `ai_tab_bridge.js` | `1210f179e1230bf7b424653d719da285994e5c235cd41b47702dbc84537c70aa` | `9c5683378f3545f4e24fde9bda212435...` |\n"
+        "| `background.js` | `9308b78f2750e8196fcb7adfaa12e0dd630f2d33b5222f765740ce24c7c0a363` | `4a8154d6a92b992053e274b0b7c74da8...` |\n"
+        "| `hc_page_bridge.js` | `0a8e4a12b8709436365ca486ba0ace15faae03fc901041170887e353d64b0fc9` | `6625a8fb299584fc357471efb6b5d80d...` |\n"
+        "| `hc_universal_pgp_public.asc` | `661f3850b2fdcfec419095528798d038ae2eec125c56479a066666672d21b638` | `10590e286833a9b722ad9d98f3a3d008...` |\n"
+        "| `manifest.json` | `4ae2d6e740f0d3c4b1a8a85af908bfc3c4579e4ce36930e7d362efa0c80e8c8c` | `3ab11de89569209a166d47c3056f0443...` |\n"
+        "| `popup.js` | `8040ba7ac2b782d969c9d506a539bf9a60c0cdb94c360ed3e1dae95b179091cc` | `1977a89bbc8edd781b10ce5e8a5829da...` |\n"
+        "| `popup.html` | `5226e8695e1ae793981e2c486b7cee215f9f5721eb9087c77d17ba60f751c895` | `23e0360eadab3c76a3bd8acb240c4fe3...` |\n"
         "\n"
         "> Los hashes exactos de `README.md`, `INTEGRITY_SHA384.json` y del paquete completo `extension_puente_firefox_v9.0.zip` estan verificados en `SHA256SUMS.txt` y en el Release oficial de GitHub `v9.0`.\n"
         "\n"
         "## Clave Publica PGP Oficial (Ed25519 / Cv25519 — 0% RSA)\n"
         "\n"
-        "- **Key ID:** `B34A238E1948A05E`\n"
-        "- **Fingerprint:** `7D7AA49BF49E6772640E6805B34A238E1948A05E`\n"
-        "- **SHA-256 de `hc_universal_pgp_public.asc`:** `8fe573e9318209edbbc735c411efafdd0bed9e64ad4af14aa16182b6fe3493f4`\n"
+        "- **Key ID:** `CE08EC70EE5749E2`\n"
+        "- **Fingerprint:** `532C450FE3A4E7CE3D04D2CBCE08EC70EE5749E2`\n"
+        "- **SHA-256 de `hc_universal_pgp_public.asc`:** `661f3850b2fdcfec419095528798d038ae2eec125c56479a066666672d21b638`\n"
         "\n"
         "```pgp\n"
         "-----BEGIN PGP PUBLIC KEY BLOCK-----\n"
         "Comment: PGPony - PGPony.app\n"
         "\n"
-        "xjMEaxc+JRYJKwYBBAHaRw8BAQdA2AmbUCqbqVljQW+42JpLFaMBAc/QUWhX8HqquIkD\n"
-        "ZSHNIk5wdWJsaWM1NyA8aC5wb3V0MDAzQHBhc3NtYWlsLmNvbT7CfAQTFggAJAUCaxc+\n"
-        "JQIbAwIZAQQLCQgHBBUKCQgEFgIDAQIeAQUJA8MPwAAKCRCzSiOOGUigXqtwAQC52rr8\n"
-        "lQbRzmJDVZH1fGGomIwoKzbBYjhg/4BX0Kz2oQD/db2xHmxA2/hRyNy5l7AEu1NWvuSg\n"
-        "sUhLm97YOPJlgALOOARrFz4lEgorBgEEAZdVAQUBAQdAgnuA26K+tceO8UXzm8Sr7eZn\n"
-        "zI5mFCPF3gb0TaM7ZF8DAQgHwmEEGBYIAAkFAmsXPiUCGwwACgkQs0ojjhlIoF7QtwD/\n"
-        "cFSkmxQUxM2l64m5zkKJDx75pd7Hn9+OpTFWdeFh5XsBAOUjIIp90sSzwwCUv19LEg6C5\n"
-        "ghBZ/wAe0kGMe0kmWoD\n"
-        "=wsGE\n"
+        "xjMEazO6sRYJKwYBBAHaRw8BAQdAKDOUFAuMOx3rk2gnWYjWH3kOxRSGA7Tm6v7nd5sP/17NI04u\n"
+        "UHVibGljIDxuLnB1YmxpYzQ2NUBwYXNzbWFpbC5jb20+wnwEExYIACQFAmszurECGwMCGQEECwkI\n"
+        "BwQVCgkIBBYCAwECHgEFCQPDD8AACgkQzgjscO5XSeL52gEA6tnHvl63m4gJR7XO3/ELvfHjy8UD\n"
+        "mfcSYREGUGcvRscBAKOQ4XD+V17/B2aMEm5OSaZvfp9rY9yOtuDYb1HWpYsOzjgEazO6sRIKKwYB\n"
+        "BAGXVQEFAQEHQFVkmvwZ9McwS+pNK9SBWnQJz/D1r38wE9xhr/ORgn1kAwEIB8JnBBgWCAAPBQJr\n"
+        "M7qxAhsMBQkDww/AAAoJEM4I7HDuV0niHl8A+wWm8Xte5sTzv7YV/mNBxYWyXcEyafqPE7zH/YoP\n"
+        "/TcGAQDNRwJvFxTnHiWL42HA2f6rNmlEGzvB0rzBjbvV4HPZDw==\n"
+        "=BHBv\n"
         "-----END PGP PUBLIC KEY BLOCK-----\n"
         "```\n"
-    )
     ),
     'README_EXTENSION.txt': (
         'PUENTE HC UNIVERSAL v9.0 — Extensión Multi-IA Sin Desconexiones (Aislamiento Estricto App <-> IA)\n'
@@ -13384,32 +13396,28 @@ EXTENSION_PUENTE_FIREFOX_FILES = {
         '3. VERIFICACIÓN CRIPTOGRÁFICA Y AUTORÍA OFICIAL (0% RSA — Ed25519 + SHA-384):\n'
         '   - Clave Pública PGP Oficial: hc_universal_pgp_public.asc (incluida en esta carpeta)\n'
         '   - Algoritmo: Ed25519 (EdDSA) / Cv25519 (0% RSA)\n'
-        '   - Key ID: B34A238E1948A05E\n'
-        '   - Fingerprint: 7D7AA49BF49E6772640E6805B34A238E1948A05E\n'
+        '   - Key ID: CE08EC70EE5749E2\n'
+        '   - Fingerprint: 532C450FE3A4E7CE3D04D2CBCE08EC70EE5749E2\n'
         '   - Manifiesto SHA-384 de integridad de archivos: INTEGRITY_SHA384.json\n'
         '   - Cero fugas: almacenamiento exclusivamente en RAM (storage.session), limpieza inmediata de memoria DOM al terminar y bloqueo total de mensajería externa.\n'
     ),
     'SHA256SUMS.txt': (
-        (
-        (
-        "f76fb6353c0eff32f14c40f7cd4a7ce314eb351be56b2d40d702f8a0dbf32edb  INTEGRITY_SHA384.json\n"
-        "8b9a05ec47cbc2470b0528f6b15b78a64a068b4f653218e8c6bdb75a592901ef  README.md\n"
-        "6a68d9c962c05778cc00f48114617a6b41e580c3ef332a8a8bb230287aa997eb  README_EXTENSION.txt\n"
-        "ba288109e68a803a1afdf0c57513e40cc804f75230476fdf676afe00c99a895e  ai_tab_bridge.js\n"
-        "a4a0430985eb88a67f59b490b2239bb5f985c5c9b9e4147df207958d56dc47da  background.js\n"
-        "d40dcc88b3fe8f00fd3c0d5e1e86fc90f85cf2e11bf988be53d176a00da87954  hc_page_bridge.js\n"
-        "8fe573e9318209edbbc735c411efafdd0bed9e64ad4af14aa16182b6fe3493f4  hc_universal_pgp_public.asc\n"
-        "3534f0273773632a51c556116c6eee769559a21236da813dcda0b08639bfba32  manifest.json\n"
-        "7dfc4b72b6d28bc8cfc1ef2ee1219f9cadd6da68782e6607dbd7b0994bc3100a  popup.html\n"
+        "fed70041d5679411e90b70b0137317c807fd8c666480f7373b7b6c3dcd824562  INTEGRITY_SHA384.json\n"
+        "4f207c7f492fe57096883f01b232ce21b359e3bbb5a83037d6b846f9ee3f7961  README.md\n"
+        "920f2d2df60303f059f3a636701a09634a7bb6239527c17b64bd23c110fde31c  README_EXTENSION.txt\n"
+        "1210f179e1230bf7b424653d719da285994e5c235cd41b47702dbc84537c70aa  ai_tab_bridge.js\n"
+        "9308b78f2750e8196fcb7adfaa12e0dd630f2d33b5222f765740ce24c7c0a363  background.js\n"
+        "0a8e4a12b8709436365ca486ba0ace15faae03fc901041170887e353d64b0fc9  hc_page_bridge.js\n"
+        "661f3850b2fdcfec419095528798d038ae2eec125c56479a066666672d21b638  hc_universal_pgp_public.asc\n"
+        "4ae2d6e740f0d3c4b1a8a85af908bfc3c4579e4ce36930e7d362efa0c80e8c8c  manifest.json\n"
+        "5226e8695e1ae793981e2c486b7cee215f9f5721eb9087c77d17ba60f751c895  popup.html\n"
         "8040ba7ac2b782d969c9d506a539bf9a60c0cdb94c360ed3e1dae95b179091cc  popup.js\n"
-    )
-    )
     ),
     'ai_tab_bridge.js': (
         '(function () {\n'
         '  const CUR_ID = (typeof chrome !== "undefined" && chrome.runtime && chrome.runtime.id) || "hc_tab_9.0";\n'
-        '  const OFFICIAL_PGP_FINGERPRINT = "7D7AA49BF49E6772640E6805B34A238E1948A05E";\n'
-        '  const OFFICIAL_PGP_KEY_ID = "B34A238E1948A05E";\n'
+        '  const OFFICIAL_PGP_FINGERPRINT = "532C450FE3A4E7CE3D04D2CBCE08EC70EE5749E2";\n'
+        '  const OFFICIAL_PGP_KEY_ID = "CE08EC70EE5749E2";\n'
         '  if (window.__HC_AI_TAB_BRIDGE_ID__ === CUR_ID) return;\n'
         '  window.__HC_AI_TAB_BRIDGE_ID__ = CUR_ID;\n'
         '\n'
@@ -14280,8 +14288,8 @@ EXTENSION_PUENTE_FIREFOX_FILES = {
     ),
     'background.js': (
         'const EXT_VERSION = "9.0";\n'
-        'const OFFICIAL_PGP_FINGERPRINT = "7D7AA49BF49E6772640E6805B34A238E1948A05E";\n'
-        'const OFFICIAL_PGP_KEY_ID = "B34A238E1948A05E";\n'
+        'const OFFICIAL_PGP_FINGERPRINT = "532C450FE3A4E7CE3D04D2CBCE08EC70EE5749E2";\n'
+        'const OFFICIAL_PGP_KEY_ID = "CE08EC70EE5749E2";\n'
         'const CHUNK_TTL_MS = 300000;\n'
         '\n'
         'const PROVIDER_HOSTS = {\n'
@@ -15249,8 +15257,8 @@ EXTENSION_PUENTE_FIREFOX_FILES = {
         '  window.__HC_PAGE_BRIDGE_ID__ = CUR_ID;\n'
         '\n'
         '  const EXT_VERSION = "9.0";\n'
-        '  const OFFICIAL_PGP_FINGERPRINT = "7D7AA49BF49E6772640E6805B34A238E1948A05E";\n'
-        '  const OFFICIAL_PGP_KEY_ID = "B34A238E1948A05E";\n'
+        '  const OFFICIAL_PGP_FINGERPRINT = "532C450FE3A4E7CE3D04D2CBCE08EC70EE5749E2";\n'
+        '  const OFFICIAL_PGP_KEY_ID = "CE08EC70EE5749E2";\n'
         '  const EXT_PROTOCOL = "stateless_poll_v73";\n'
         '  const CHUNK_SIZE = 160000;\n'
         '  const SUPPORTED = [\n'
@@ -15601,15 +15609,14 @@ EXTENSION_PUENTE_FIREFOX_FILES = {
         '-----BEGIN PGP PUBLIC KEY BLOCK-----\n'
         'Comment: PGPony - PGPony.app\n'
         '\n'
-        'xjMEaxc+JRYJKwYBBAHaRw8BAQdA2AmbUCqbqVljQW+42JpLFaMBAc/QUWhX8HqquIkD\n'
-        'ZSHNIk5wdWJsaWM1NyA8aC5wb3V0MDAzQHBhc3NtYWlsLmNvbT7CfAQTFggAJAUCaxc+\n'
-        'JQIbAwIZAQQLCQgHBBUKCQgEFgIDAQIeAQUJA8MPwAAKCRCzSiOOGUigXqtwAQC52rr8\n'
-        'lQbRzmJDVZH1fGGomIwoKzbBYjhg/4BX0Kz2oQD/db2xHmxA2/hRyNy5l7AEu1NWvuSg\n'
-        'sUhLm97YOPJlgALOOARrFz4lEgorBgEEAZdVAQUBAQdAgnuA26K+tceO8UXzm8Sr7eZn\n'
-        'zI5mFCPF3gb0TaM7ZF8DAQgHwmEEGBYIAAkFAmsXPiUCGwwACgkQs0ojjhlIoF7QtwD/\n'
-        'cFSkmxQUxM2l64m5zkKJDx75pd7Hn9+OpTFWdeFh5XsBAOUjIIp90sSzwwCUv19LEg6C5\n'
-        'ghBZ/wAe0kGMe0kmWoD\n'
-        '=wsGE\n'
+        'xjMEazO6sRYJKwYBBAHaRw8BAQdAKDOUFAuMOx3rk2gnWYjWH3kOxRSGA7Tm6v7nd5sP/17NI04u\n'
+        'UHVibGljIDxuLnB1YmxpYzQ2NUBwYXNzbWFpbC5jb20+wnwEExYIACQFAmszurECGwMCGQEECwkI\n'
+        'BwQVCgkIBBYCAwECHgEFCQPDD8AACgkQzgjscO5XSeL52gEA6tnHvl63m4gJR7XO3/ELvfHjy8UD\n'
+        'mfcSYREGUGcvRscBAKOQ4XD+V17/B2aMEm5OSaZvfp9rY9yOtuDYb1HWpYsOzjgEazO6sRIKKwYB\n'
+        'BAGXVQEFAQEHQFVkmvwZ9McwS+pNK9SBWnQJz/D1r38wE9xhr/ORgn1kAwEIB8JnBBgWCAAPBQJr\n'
+        'M7qxAhsMBQkDww/AAAoJEM4I7HDuV0niHl8A+wWm8Xte5sTzv7YV/mNBxYWyXcEyafqPE7zH/YoP\n'
+        '/TcGAQDNRwJvFxTnHiWL42HA2f6rNmlEGzvB0rzBjbvV4HPZDw==\n'
+        '=BHBv\n'
         '-----END PGP PUBLIC KEY BLOCK-----\n'
     ),
     'manifest.json': (
@@ -15675,7 +15682,7 @@ EXTENSION_PUENTE_FIREFOX_FILES = {
         '    "default_title": "Puente HC Universal v9.0",\n'
         '    "default_popup": "popup.html"\n'
         '  },\n'
-        '  "author": "HC Universal Official (PGP Ed25519 B34A238E1948A05E)",\n'
+        '  "author": "HC Universal Official (PGP Ed25519 CE08EC70EE5749E2)",\n'
         '  "content_security_policy": {\n'
         '    "extension_pages": "script-src \'self\'; object-src \'none\';"\n'
         '  }\n'
@@ -15704,7 +15711,7 @@ EXTENSION_PUENTE_FIREFOX_FILES = {
         '  <button id="btnReconnect" class="btn" type="button">2. Reconectar pestañas HC Universal</button>\n'
         '    <button id="btnSendHisActiveTab" class="btn primary" title="Envía el texto seleccionado o el contenido visible de la pestaña HIS Web actual directamente a la cama activa en HC Universal (sin crear archivos)">Enviar selección / página HIS a cama activa</button>\n'
         '  <div id="st">Listo.</div>\n'
-        '  <div style="font-size:10px;color:#64748b;margin-top:8px;">Autoría PGP Ed25519: B34A238E1948A05E · 0% RSA</div>\n'
+        '  <div style="font-size:10px;color:#64748b;margin-top:8px;">Autoría PGP Ed25519: CE08EC70EE5749E2 · 0% RSA</div>\n'
         '  <script src="popup.js"></script>\n'
         '</body>\n'
         '</html>\n'
@@ -23959,7 +23966,7 @@ HTML_PAGE = r"""<!doctype html>
       <div id="paneCertTls" class="hc-drawer-pane">
         <div id="hcCertToolsPanel" class="card" style="background:#0f172a; border:1px solid #0f766e;">
           <h4 style="margin:0 0 6px 0; color:#5eead4;">Certificados HTTPS Locales (TLS 1.3 · ECDSA P-384 / SHA-384 · 0% RSA)</h4>
-          <div class="hint" style="margin:0 0 12px 0; color:#cbd5e1;">Instala o verifica el certificado local en tu sistema y navegadores (Brave, Chrome, Edge, Firefox, Zen, LibreWolf) sin contraseña de administrador, o revisa la auditoría criptográfica PGP Ed25519 (<code>B34A238E1948A05E</code>).</div>
+          <div class="hint" style="margin:0 0 12px 0; color:#cbd5e1;">Instala o verifica el certificado local en tu sistema y navegadores (Brave, Chrome, Edge, Firefox, Zen, LibreWolf) sin contraseña de administrador, o revisa la auditoría criptográfica PGP Ed25519 (<code>CE08EC70EE5749E2</code>).</div>
           <div class="actions" style="margin:0 0 10px 0;">
             <button id="btnAutoInstallCert" type="button" class="sec" style="width:auto; margin:0; padding:8px 14px; background:#0f766e;" title="Instala o verifica el certificado HTTPS local TLS 1.3 (ECDSA P-384) en tu sistema">Instalar / Verificar Certificado</button>
             <a class="btn-link" href="/api/v1/tls/root-ca.crt" download="hc_root_ca.crt" title="Descarga el certificado raíz HTTPS TLS 1.3 (ECDSA P-384) para instalarlo manualmente en tu navegador">Descargar Certificado HTTPS (.crt)</a>
@@ -24038,7 +24045,7 @@ HTML_PAGE = r"""<!doctype html>
     HC Universal v9.0 es una herramienta local de apoyo documental y vigilancia clínica. No diagnostica, no prescribe y no sustituye el juicio clínico ni el examen directo en cabecera. Toda nota clínica, cálculo hemodinámico, ajuste farmacológico y entrega SBAR es responsabilidad exclusiva del médico tratante tras su revisión y aval final.
   </div>
   <footer id="hcBottomCertBar" style="max-width:1180px; margin:8px auto 24px auto; padding:8px 14px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px; font-size:0.76rem; color:#94a3b8; border-top:1px solid #1e293b;">
-    <span>HC Universal v9.0 · TLS 1.3 · ECDSA P-384 / SHA-384 (0% RSA) · PGP Ed25519 <code>B34A238E1948A05E</code></span>
+    <span>HC Universal v9.0 · TLS 1.3 · ECDSA P-384 / SHA-384 (0% RSA) · PGP Ed25519 <code>CE08EC70EE5749E2</code></span>
     <button type="button" class="ghost" style="padding:4px 10px; font-size:0.75rem;" onclick="abrirHerramientaMenuV73('paneCertTls')" title="Muestra la auditoría criptográfica en tiempo real (TLS 1.3, ECDSA P-384, SHA-384 y sello PGP Ed25519)">Certificados y Auditoría Cripto</button>
   </footer>
   <script>
@@ -32987,6 +32994,8 @@ def _verificar_integridad_criptografica_v73() -> dict:
             "asc_sha256": pgp_info["sha256_asc"],
             "asc_sha384": pgp_info["sha384_asc"],
             "embedded_key_verified": pgp_info["matches_official"],
+            "is_revoked": pgp_info["is_revoked"],
+            "revoked_key_ids": list(REVOKED_PGP_KEY_IDS),
         },
         "server_integrity": {
             "file": srv_file.name,

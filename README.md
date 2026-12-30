@@ -1,6 +1,6 @@
 # HC Universal v9.0 — Suite Clínica UCI 100% Local, Cifrada y Auditada
 
-- **Versión Oficial:** `v9.0` (Release Mayor Certificado 360° · **334/334 pruebas forenses PASS**)
+- **Versión Oficial:** `v9.0` (Release Mayor Certificado 360° · **336/336 pruebas forenses PASS**)
 - **Paquete:** `HC_Universal_v9.0_Publico.zip` (`HC_Universal_v9.0_release/`)
 - **Dirección Local Cifrada:** `https://127.0.0.1:8443`
 - **Criptografía (0% RSA):** TLS 1.3 exclusivo · ECDSA P-384 / SHA-384 (180 días) · Bóveda Total `vault/` con Argon2id (64 MiB) + AES-256-GCM (AEAD/AAD) · Respaldos Incrementales `.hcvault` Delta · Autoría PGP Ed25519 + Sello Intrínseco HMAC-SHA384
@@ -84,7 +84,7 @@ La primera vez que entres, elige tu modo en 1 clic:
 
 ## Reconstrucción, Empaquetado y Auditoría Forense (Carpeta Completa)
 
-`HC_Universal_v9.0_Completa.zip` incluye el código fuente íntegro (`hc_server_v9_0.py`), el compilador reproducible (`build_hc_universal_v9_0.py`), la suite forense de **334 escenarios** (`test_suite_v9_0.py`), `.gitattributes` y el workflow de CI (`.github/workflows/ci.yml`):
+`HC_Universal_v9.0_Completa.zip` incluye el código fuente íntegro (`hc_server_v9_0.py`), el compilador reproducible (`build_hc_universal_v9_0.py`), la suite forense de **336 escenarios** (`test_suite_v9_0.py`), `.gitattributes` y el workflow de CI (`.github/workflows/ci.yml`):
 
 ```bash
 sha256sum -c SHA256SUMS.txt
@@ -105,56 +105,57 @@ python3 build_hc_universal_v9_0.py --package
 2. **Verificar firma PGP Ed25519 del autor (0% RSA):**
    ```bash
    gpg --import hc_universal_pgp_public.asc
-   gpg --fingerprint B34A238E1948A05E
+   gpg --fingerprint CE08EC70EE5749E2
    gpg --verify SHA384SUMS.txt.asc SHA384SUMS.txt
    gpg --verify SHA256SUMS.txt.asc SHA256SUMS.txt
    ```
-   *(En iPhone con **PGPony**: importa `hc_universal_pgp_public.asc`, selecciona `SHA384SUMS.txt` y su firma `.sig`/`.asc` → Compartir → PGPony → confirma **Valid** con huella `7D7AA49BF49E6772640E6805B34A238E1948A05E`.)*
-3. **Verificación en vivo:** abre **Auditoría Cripto** en `https://127.0.0.1:8443` (`/api/v1/security/integrity`) y confirma `ok: true`, `crypto_rsa_free: true`, `pgp_intrinsic_seal_verified: true` y Key ID `B34A238E1948A05E`.
+   *(En iPhone con **PGPony**: importa `hc_universal_pgp_public.asc`, selecciona `SHA384SUMS.txt` y su firma `.sig`/`.asc` → Compartir → PGPony → confirma **Valid** con huella `532C450FE3A4E7CE3D04D2CBCE08EC70EE5749E2`.)*
+3. **Verificación en vivo:** abre **Auditoría Cripto** en `https://127.0.0.1:8443` (`/api/v1/security/integrity`) y confirma `ok: true`, `crypto_rsa_free: true`, `pgp_intrinsic_seal_verified: true` y Key ID `CE08EC70EE5749E2`.
 
 ### Sello Intrínseco de Autoría PGP (`v9.0`)
-- **PGP Key ID:** `B34A238E1948A05E` · **Fingerprint:** `7D7AA49BF49E6772640E6805B34A238E1948A05E`
-- **Sello Intrínseco HMAC-SHA384 (`OFFICIAL_AUTHOR_INTRINSIC_SEAL_SHA384`):** `600c220d2e4f596bf896c34bbd32b7a0bccff29b6a92933bb2a2f7e1051c13e5e7f6db34e36b416ed4e4a4d8c972d0ee`
+- **PGP Key ID:** `CE08EC70EE5749E2` · **Fingerprint:** `532C450FE3A4E7CE3D04D2CBCE08EC70EE5749E2`
+- **Sello Intrínseco HMAC-SHA384 (`OFFICIAL_AUTHOR_INTRINSIC_SEAL_SHA384`):** `c53d54fa159e4904e366913c506171c0d01bcd096f7c5ee0aade9b2e514a59379ca190d6012db84e7be03fb447804055`
 
 ### Tabla de Integridad — SHA-256 y SHA-384 por Archivo
 
 | Archivo | SHA-256 | SHA-384 (prefijo) |
 | --- | --- | --- |
-| `HC_Universal_Windows.bat` | `8b6ab59fedc88dc0021aa5eab005eab5a8749d8c2071af52f8d2f05b06543453` | `017639523908a8fedb8fd63c43e1d13c...` |
-| `HC_Universal_Linux.sh` | `f88ba106634e114a796d02501cba2ae4c347c1047413e74e9def91847a17d8f8` | `dc69aaa1597bbffd49cd4c7a7c9ba4fb...` |
-| `HC_Universal_Mac.command` | `f88ba106634e114a796d02501cba2ae4c347c1047413e74e9def91847a17d8f8` | `dc69aaa1597bbffd49cd4c7a7c9ba4fb...` |
-| `Iniciar_HC_Universal_Linux.desktop` | `1920649bf87ce0f40b0c3cc6b59f816e78791894eca9f31863988d2342aee4ef` | `691a6a1d35500e591a22ea2a1f9cacff...` |
-| `Actualizar_HC_Universal_Windows.bat` | `693fb3383dd0267c782e3fd678fec4bf5ad16cdde7fb9d48b039f3c9ac48b21a` | `fd1c373e2d233f2fd6aadd41fc077f84...` |
-| `Actualizar_HC_Universal_Linux.sh` | `83367391494708555d48d8d9242140fae3b8b25758c6d3a334a2302487edb8e2` | `cdfc8a9836749ded7e8d0461e3f79c5a...` |
-| `Actualizar_HC_Universal_Mac.command` | `83367391494708555d48d8d9242140fae3b8b25758c6d3a334a2302487edb8e2` | `cdfc8a9836749ded7e8d0461e3f79c5a...` |
-| `certificados_tls_v9.0.zip` | `ce44da4c1acfe023d60e50fe9b0e151ce7146a92d33aac36623ca9ae5861b71d` | `363898c19569f1fec0664a8e81eb7ced...` |
-| `extension_puente_v9.0.zip` | `c630ddcd2ee3d4c13b50910a042cfc9ee0653d3ac7809e30688fc129564f5b20` | `dd0f3bafcb46ca8d27cc2a8985ca8699...` |
-| `extension_puente_firefox_v9.0.zip` | `43bfe678b2ab1eaa51d4820e2d55e3bf88c83fb967b8e3dc7b71e828087d2578` | `e5c22dd4a4d45b5f02b4f5b59931008e...` |
+| `HC_Universal_Windows.bat` | `286ec6fbcce4cf56930d2f0c82fe62a8597889f281e8943f00226bffed8a5320` | `7290b9b4d2abf363f9fe56aec70194fc...` |
+| `HC_Universal_Linux.sh` | `1efd01e26e6581b3ea9353fcc2d34cdfe9c49e7e27bfe6402a9eed73da444bb1` | `0d62d1cf5d65a3530df3d5e5f13cbf8e...` |
+| `HC_Universal_Mac.command` | `1efd01e26e6581b3ea9353fcc2d34cdfe9c49e7e27bfe6402a9eed73da444bb1` | `0d62d1cf5d65a3530df3d5e5f13cbf8e...` |
+| `Iniciar_HC_Universal_Linux.desktop` | `9ddb146970a9c5987a4d8d937f725be316e11fd9c9055c2d167b73e25736fc37` | `e6eddbfe56b749bfa1c56259247d90a2...` |
+| `Actualizar_HC_Universal_Windows.bat` | `2cee5980c1a9d0e629c4d51441d43d62b2f450ec137655688db28dbac7f8420e` | `ff059cb2f83be70ed5d436d3bfdd67a8...` |
+| `Actualizar_HC_Universal_Linux.sh` | `fd35f99ffb474537d226dfd74d5cd8669b376e493d75f20d1a92bcab7fe7d624` | `336feb78569fc07f372f0ea463629a0e...` |
+| `Actualizar_HC_Universal_Mac.command` | `fd35f99ffb474537d226dfd74d5cd8669b376e493d75f20d1a92bcab7fe7d624` | `336feb78569fc07f372f0ea463629a0e...` |
+| `certificados_tls_v9.0.zip` | `1b924d52f7f377b8d5dc02b483b9764e5823296bf23eca3b994cce5763033285` | `2dbf6b5056143c47afb4e0a981759db6...` |
+| `extension_puente_v9.0.zip` | `c01ebab07807cef1dd5010ff7555813e1e4fc011988f6b036affd0959c811959` | `c5561a85bef926038cbd80c6d6d90fe0...` |
+| `extension_puente_firefox_v9.0.zip` | `901fd7e5ed7cfe2fe7198f1667b9ae64bf1a42c5558c72f8d2f86409e6c840b1` | `9eeb9324ab7c4d417346ae4199f97404...` |
 | `PROMPT_ASISTENTE_MEDICO_v9.0.md` | `ef1eef09e83b0116e8b1559a904fc234576928df42c4b716d9d9875c29125938` | `8d5f2a446a7bc2d10e7c1b8fc05a9c5c...` |
 | `META_PROMPT_ACTUALIZAR_SKILL_v9.0.md` | `4930b44e88c741a23ffaff64ca414bc60202d52b75f7fbe9cbf66f32a0543189` | `4d7b327d3ed7256c0f8e1d230b805c32...` |
-| `CHANGELOG.md` | `af4dd96336a6953d0bdd67d4ecd3c85a6e1fb4fb7314d0ffd64854b327bdd192` | `4e9f8d1003e0da3da5cb5d31af0662df...` |
+| `CHANGELOG.md` | `23831f0c2a13d55529d544eb04815c39584f154705f68d6be229a59164300732` | `be0987a28564097bfae2e77d1b34b770...` |
 | `.gitignore` | `c70732cecfe51a03fcd69a9f4fc64becaf45343a3a2c0700c1db4be3eef7a65d` | `ed3ac773a6cce55efa8d35b6052bb3c0...` |
-| `LICENSE` | `119bf61c3e7370f11f5b736ab7356485c27c8e18d5739e938b74b237c3a75829` | `a8c370bdd454826951437bb8549689cd...` |
-| `hc_universal_pgp_public.asc` | `8fe573e9318209edbbc735c411efafdd0bed9e64ad4af14aa16182b6fe3493f4` | `34dd1411575c4e960fe89c69531da200...` |
-| `GITHUB_PUBLICACION_v9.0.md` | `6d0ca403b8a2b88abe528cff1e9d427ec985ac4b004073ed0b977d2f4fb13889` | `1e14297e886ac162c012e2370b616db2...` |
+| `LICENSE` | `78655f8916fad68193ce5f0da8dfae6b10022b65af13d7777a9c080a7d00bb5e` | `7fed78f05132ede6a880de2b8094307d...` |
+| `hc_universal_pgp_public.asc` | `661f3850b2fdcfec419095528798d038ae2eec125c56479a066666672d21b638` | `10590e286833a9b722ad9d98f3a3d008...` |
+| `hc_universal_pgp_public_pq_rfc9580.asc` | `dd46a7d6d0084496f1d9c7dfa1093d46919d415c62e0b701354954eae97ea9d1` | `085bf2e629e0b7b8a0400a79cf05db4d...` |
+| `SECURITY.md` | `2c33cb3ab6a2600c1e9cb82dc03747920eb6125b026e68360fd56c14aa5e9ecf` | `b7fcc955da800c48fe2dd8ecb1c740c5...` |
+| `GITHUB_PUBLICACION_v9.0.md` | `edc36b701f433d4c022cc43b31f55f10ec2709435e4e1b6394cc22366699950c` | `c04bfc2b54bd1c8c01f7014a40aaae27...` |
 
 ### Clave Pública PGP Oficial (Ed25519 / Cv25519 — 0% RSA)
-- **Identidad:** `Npublic57 <h.pout003@passmail.com>`
-- **Key ID:** `B34A238E1948A05E` · **Fingerprint:** `7D7AA49BF49E6772640E6805B34A238E1948A05E`
-- **SHA-256 de `hc_universal_pgp_public.asc`:** `8fe573e9318209edbbc735c411efafdd0bed9e64ad4af14aa16182b6fe3493f4`
+- **Identidad:** `N.Public <n.public465@passmail.com>`
+- **Key ID:** `CE08EC70EE5749E2` · **Fingerprint:** `532C450FE3A4E7CE3D04D2CBCE08EC70EE5749E2`
+- **SHA-256 de `hc_universal_pgp_public.asc`:** `661f3850b2fdcfec419095528798d038ae2eec125c56479a066666672d21b638`
 
 ```text
 -----BEGIN PGP PUBLIC KEY BLOCK-----
 Comment: PGPony - PGPony.app
 
-xjMEaxc+JRYJKwYBBAHaRw8BAQdA2AmbUCqbqVljQW+42JpLFaMBAc/QUWhX8HqquIkD
-ZSHNIk5wdWJsaWM1NyA8aC5wb3V0MDAzQHBhc3NtYWlsLmNvbT7CfAQTFggAJAUCaxc+
-JQIbAwIZAQQLCQgHBBUKCQgEFgIDAQIeAQUJA8MPwAAKCRCzSiOOGUigXqtwAQC52rr8
-lQbRzmJDVZH1fGGomIwoKzbBYjhg/4BX0Kz2oQD/db2xHmxA2/hRyNy5l7AEu1NWvuSg
-sUhLm97YOPJlgALOOARrFz4lEgorBgEEAZdVAQUBAQdAgnuA26K+tceO8UXzm8Sr7eZn
-zI5mFCPF3gb0TaM7ZF8DAQgHwmEEGBYIAAkFAmsXPiUCGwwACgkQs0ojjhlIoF7QtwD/
-cFSkmxQUxM2l64m5zkKJDx75pd7Hn9+OpTFWdeFh5XsBAOUjIIp90sSzwwCUv19LEg6C5
-ghBZ/wAe0kGMe0kmWoD
-=wsGE
+xjMEazO6sRYJKwYBBAHaRw8BAQdAKDOUFAuMOx3rk2gnWYjWH3kOxRSGA7Tm6v7nd5sP/17NI04u
+UHVibGljIDxuLnB1YmxpYzQ2NUBwYXNzbWFpbC5jb20+wnwEExYIACQFAmszurECGwMCGQEECwkI
+BwQVCgkIBBYCAwECHgEFCQPDD8AACgkQzgjscO5XSeL52gEA6tnHvl63m4gJR7XO3/ELvfHjy8UD
+mfcSYREGUGcvRscBAKOQ4XD+V17/B2aMEm5OSaZvfp9rY9yOtuDYb1HWpYsOzjgEazO6sRIKKwYB
+BAGXVQEFAQEHQFVkmvwZ9McwS+pNK9SBWnQJz/D1r38wE9xhr/ORgn1kAwEIB8JnBBgWCAAPBQJr
+M7qxAhsMBQkDww/AAAoJEM4I7HDuV0niHl8A+wWm8Xte5sTzv7YV/mNBxYWyXcEyafqPE7zH/YoP
+/TcGAQDNRwJvFxTnHiWL42HA2f6rNmlEGzvB0rzBjbvV4HPZDw==
+=BHBv
 -----END PGP PUBLIC KEY BLOCK-----
 ```

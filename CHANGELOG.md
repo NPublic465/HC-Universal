@@ -1,4 +1,6 @@
-## v9.0 (2026-12-27) — Motor de Alto Rendimiento (4.4× más rápido), Cero Desconexiones Locales, Precisión Clínica & Forense Total y Blindaje Integral de Privacidad/Seguridad (334/334 PASS · 48/48 REG PASS)
+# Historial Oficial de Versiones — HC Universal (v0.0 → v9.0)
+
+## v9.0 (2026-12-30) — Motor de Alto Rendimiento (4.4× más rápido), Arranque Multiplataforma Blindado (Win/Linux/macOS), Doble Clave PGP Oficial (v4 + Post-Cuántica RFC 9580), Cero Desconexiones Locales y Seguridad Integral (336/336 PASS · 50/50 REG PASS)
 
 - **Rendimiento Masivo (Expedientes Grandes 500–700+ KB · `4.4×` más rápido):**
   - Pipeline de anonimización (`_anonimizar_markdown_texto`) y Auditoría Profunda Pre-IA `7/7` (`_auditoria_privacidad_profunda_pre_ia_v82`) acelerados de **15.72 s → 3.53 s** sobre 700 KB de texto clínico mixto mediante regex precompiladas, escáner anclado a `:` (`_anon_colon_staff_fast_v90` + `_COLON_POS_RE_V90`), prefiltros sin pérdida por conjunto de palabras ASCII (`words_norm` / `words_low`), extracción perezosa de cabecera (`raw[:32000]`), caché LRU de firmas recientemente anonimizadas (`_RECENTLY_ANON_SIGS_V90`) y eliminación de doble pasada Capa 1 (`already_anon_capa1=True`).
@@ -20,7 +22,15 @@
   - Cierre total de fugas de directorios planos `casos/` cuando la bóveda cifrada está activa (`_ensure_caso_dir_v90` en 5 puntos · Test 57 PASS).
   - Cierre de condición de carrera en Modo Vigía (`api_watcher_vigia_resolve_v73` bajo `_scan_lock` + `_CASE_WRITE_LOCK` · Test 117 PASS) y corrección de deadlock AB-BA en `api_vault_migrate_from_install_v82` (`_CASE_WRITE_LOCK` → `_VAULT_INDEX_LOCK` + `symlinks=True`).
   - Token anti-CSRF (`X-HC-CSRF` + `<meta name="hc-csrf-token">`) + validación estricta de esquema/puerto local, bloqueo anti-SSRF de redirecciones HTTP 30x (`_NoRedirectHandlerV90`), validación regex de modelos IA, `https://` obligatorio en `web_session_url`, bloqueo anti-fuerza bruta `HTTP 429` en `/api/v1/ai/unlock` (`_AI_UNLOCK_GUARD`), protección ZIP-bomb (`100 MB` en DOCX/ODT/ZIP), borrado seguro `_secure_wipe_file()` en `/api/v1/ai/clear` y `api_inbox_dismiss_v81`, lista negra de directorios sensibles del SO en `api_inbox_configure_v81`, `safeHttpUrlHC()` en enlaces Vademecum y `"noopener,noreferrer"` en `window.open`.
-  - **Compuerta Inmutable Anti-Regresión ampliada (`48/48 REG PASS` · `REG-001`..`REG-048`)** y suite forense integral **334/334 PASS**.
+- **Rotación Oficial de Doble Clave PGP (`v9.0` Trust Anchor) + `SECURITY.md` (`REG-049`):**
+  - **Clave Primaria OpenPGP v4 (Ed25519 / Cv25519 · GitHub / GnuPG / PGPony):** `N.Public <n.public465@passmail.com>` · Key ID **`CE08EC70EE5749E2`** · Fingerprint `532C450FE3A4E7CE3D04D2CBCE08EC70EE5749E2` (`hc_universal_pgp_public.asc`, SHA-256 `661f3850b2fdcfec419095528798d038ae2eec125c56479a066666672d21b638`) + Sello Intrínseco `OFFICIAL_AUTHOR_INTRINSIC_SEAL_SHA384` (`c53d54fa159e4904e366913c506171c0d01bcd096f7c5ee0aade9b2e514a59379ca190d6012db84e7be03fb447804055`).
+  - **Clave Secundaria Post-Cuántica OpenPGP v6 (RFC 9580 · Ed25519 + X25519 + ML-KEM-1024+X448 · PGPony / Sequoia):** Key ID **`97C01C6BB7B2012B`** · Fingerprint `97C01C6BB7B2012B4B78F43066CB0FCA97331CABD2E46463F53FC6CC786F82F3` (`hc_universal_pgp_public_pq_rfc9580.asc`).
+  - **Revocación bloqueante en código (`REVOKED_PGP_KEY_IDS` / `REVOKED_PGP_FINGERPRINTS`):** la clave anterior `B34A238E1948A05E` queda formalmente revocada y rechazada de forma determinística (`is_revoked: true`, `matches_official: false`), con política transparente en **`SECURITY.md`**.
+- **Arranque Multiplataforma Blindado en Windows, Linux y macOS (`REG-050`):**
+  - **Windows (`HC_Universal_Windows.bat` y `Actualizar_HC_Universal_Windows.bat`):** corregido el error fatal de parseo `cmd.exe` en `:RUN_SERVER_LOOP` (comillas `""` que dejaban `)` sin comillas en `for /f` y cerraban la consola antes de lanzar `hc_server.py`), captura de tiempos mediante archivo temporal `._hc_ts.tmp`, 100 % ASCII de 7 bits (inmune a `chcp 65001`), rutas bajo `DisableDelayedExpansion` antes de `EnableDelayedExpansion`, `for /r "%HC_UV_DIR%"`, respaldo `python3`, verificación de carpeta de trabajo con `pause`, `os.environ` seguro con apóstrofes y auto-reparación automática en `Actualizar_HC_Universal_Windows.bat`.
+  - **Linux (`Iniciar_HC_Universal_Linux.desktop` y `HC_Universal_Linux.sh`):** tolerancia a `%k` vacío (KDE Plasma 6 / Wayland), pausa en terminal si ocurre error para no cerrar silenciosamente, y detección nativa de terminales modernos (`ptyxis` y `foot`) además de `gnome-terminal`, `kgx`, `konsole`, `xfce4-terminal`, etc.
+  - **macOS (`HC_Universal_Mac.command`):** ampliación de `PATH` a todas las rutas `Python.framework/Versions/3.10–3.14/bin` y `Current/bin`.
+  - **Compuerta Inmutable Anti-Regresión ampliada (`50/50 REG PASS` · `REG-001`..`REG-050`)** y suite forense integral **336/336 PASS**.
 
 ---
 

@@ -42,7 +42,7 @@ jobs:
                -o -name '*.key' -o -name '*.crt' -o -name '*.pem' \
                -o -name 'hc_errors.log' -o -name 'firmar_release_pgp.sh' \
                -o -name '*_v4.*' -o -name '*_v5.*' -o -name '*_v6.*' \
-               -o -name '*_v6_*.py' -o -name '*_v7.*' -o -name '*_v7_*.py' -o -name '*_v8.0*' -o -name '*_v8_0*' -o -name '*_v8.1*' -o -name '*_v8_1*' -o -name '*_v8.2*' -o -name '*_v8_2*' -o -name '*_v8.3*' -o -name '*_v8_3*' -o -name '*_v8.4*' -o -name '*_v8_4*' -o -name '*_v8.5*' -o -name '*_v8_5*' -o -name '*_v8.6*' -o -name '*_v8_6*' \
+               -o -name '*_v6_*.py' -o -name '*_v7.*' -o -name '*_v7_*.py' -o -name '*_v8.0*' -o -name '*_v8_0*' -o -name '*_v8.1*' -o -name '*_v8_1*' -o -name '*_v8.2*' -o -name '*_v8_2*' -o -name '*_v8.3*' -o -name '*_v8_3*' -o -name '*_v8.4*' -o -name '*_v8_4*' -o -name '*_v8.5*' -o -name '*_v8_5*' -o -name '*_v8.6*' -o -name '*_v8_6*' -o -name '*_v1'"0"'.*' -o -name '*_v1'"0"'_*' \
                -o -name '.backups_update' -o -name 'trasladados' -o -name '*.kblob' -o -name '.hc_device_seed.bin' \) -print)
           if [ -n "$FORBIDDEN" ]; then
             echo "::error::Se detectaron archivos prohibidos o residuos de versiones previas en el repositorio:"
@@ -85,7 +85,7 @@ jobs:
           with zipfile.ZipFile(out_z, "w", compression=zipfile.ZIP_DEFLATED) as zf:
               for fn in order:
                   zi = zipfile.ZipInfo(f"HC_Universal_v9.0_release/{fn}")
-                  zi.date_time = (2026, 12, 27, 12, 0, 0)
+                  zi.date_time = (2026, 12, 29, 12, 0, 0)
                   zi.compress_type = zipfile.ZIP_DEFLATED
                   zi.external_attr = (stat.S_IFREG | (0o755 if fn in exec_files else 0o644)) << 16
                   zf.writestr(zi, (root / fn).read_bytes())
@@ -95,4 +95,6 @@ jobs:
             HC_Universal_v9.0_Publico.zip \
             SHA256SUMS.txt \
             SHA384SUMS.txt \
-            hc_universal_pgp_public.asc || true
+            hc_universal_pgp_public.asc \
+            hc_universal_pgp_public_pq_rfc9580.asc \
+            SECURITY.md || true
